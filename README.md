@@ -14,6 +14,8 @@ l’héritage et des mixins sans modifier la bibliothèque installée.
 
 **[Manuel de référence en PDF](docs/Documentation.pdf)** · [242 exemples Python à copier](docs/EXEMPLES.md)
 
+**[Démonstration Jupyter](notebooks/Demonstration.ipynb)** · [Présentation HTML hors ligne](notebooks/Presentation.html) · [Conducteur de la vidéo](notebooks/Conducteur.md)
+
 Le manuel propose un sommaire cliquable, une étude de la minimisation et un
 index alphabétique. Chaque fiche réunit les imports, les données, le code et
 la sortie obtenue. Les méthodes communes portent le préfixe `Automate` dans
@@ -49,6 +51,32 @@ et vérifiez `dot -V`. Si nécessaire, définissez `GRAPHVIZ_DOT` avec le chemin
 l’exécutable. Les sorties DOT, TikZ, HTML et `svg(engine="builtin")` fonctionnent sans
 Graphviz. Pour `graph()`, ajoutez le paquet Python `graphviz`.
 Les tests de compilation TikZ utilisent `pdflatex` avec TikZ et la classe `standalone`.
+
+## Démonstration du TD 33
+
+Pourquoi trois états suffisent-ils pour reconnaître les répétitions de `10` ?
+Le notebook reprend les deux tables de l’exercice 33, puis confronte neuf
+constructions au second automate. Le sommaire relie les dix chapitres aux
+62 objectifs du sujet. Le premier chapitre explique pourquoi le mot `aa`
+distingue la figure 6.3a du TD de celle du catalogue.
+
+Dans l’environnement activé, depuis la racine du dépôt, lancez
+
+```bash
+python -m pip install -e ".[demo]"
+python -m jupyter lab notebooks/Demonstration.ipynb
+```
+
+Redémarrez le noyau et exécutez toutes les cellules dans l’ordre.
+Le chapitre 10 écrit dans `exports_inf352/` et remplace les fichiers de
+démonstration du même nom. Sans la commande `dot`, les schémas sont
+affichés en SVG et les deux exports PNG et PDF sont ignorés.
+
+Pour consulter les résultats sans installation, téléchargez le fichier
+[Presentation.html](notebooks/Presentation.html) et ouvrez-le dans un navigateur.
+Les flèches gauche et droite changent de chapitre, celles du haut et du bas
+parcourent les exemples. L’animation est interactive dans ce fichier et dans
+JupyterLab après exécution. L’aperçu GitHub peut la masquer.
 
 ## Démarrage rapide
 

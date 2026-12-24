@@ -15,6 +15,7 @@ dependencies = ["automata-lib==9.2.0"]
 [project.optional-dependencies]
 visual = ["automata-lib[visual]==9.2.0", "graphviz"]
 dev = ["pytest"]
+demo = ["jupyterlab>=4,<5", "ipykernel>=6", "graphviz>=0.20"]
 
 [tool.setuptools.packages.find]
 include = ["automata_extensions*"]
