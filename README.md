@@ -12,6 +12,13 @@ l’héritage et des mixins sans modifier la bibliothèque installée.
 - **Grammaires et algèbre** — arbres de dérivation, classes de Myhill–Nerode et monoïde syntaxique.
 - **Visualisation** — DOT, SVG, PNG, PDF, TikZ et lecture pas à pas dans une page HTML.
 
+**[Manuel de référence en PDF](docs/Documentation.pdf)** · [242 exemples Python à copier](docs/EXEMPLES.md)
+
+Le manuel propose un sommaire cliquable, une étude de la minimisation et un
+index alphabétique. Chaque fiche réunit les imports, les données, le code et
+la sortie obtenue. Les méthodes communes portent le préfixe `Automate` dans
+les titres. Utilisez la classe concrète indiquée dans chaque exemple.
+
 [Algorithmes et complexités](docs/ALGORITHMES.md) · [Vérification des 62 objectifs](docs/VALIDATION.md) · [Licence MIT](LICENSE)
 
 ## Installation
