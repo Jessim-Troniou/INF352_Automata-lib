@@ -3,7 +3,11 @@ from __future__ import annotations
 
 from typing import Iterable, List, Optional
 
-from ...regex.ast import Regex
+from automata.fa.dfa import DFA
+from automata.fa.gnfa import GNFA
+
+from ...regex.ast import EMPTY, Regex
+from ...regex.parser import parse_regex
 from ...utils import State, sorted_states
 from ..generalized import GeneralizedAutomaton
 
@@ -52,8 +56,8 @@ class RegexMixin:
     def to_regex(self, order: Optional[Iterable[State]] = None) -> Regex:
         """Return a :class:`Regex` for the language, by elimination of the states.
 
-        The states are removed in ``order`` (default: sorted order).  The result
-        depends on the order but always denotes the same language.
+        By default the native GNFA chooses the order for alphanumeric alphabets.
+        An explicit order or literal metacharacters use the extension’s AST.
 
         Complexity
         ----------
@@ -63,4 +67,15 @@ class RegexMixin:
         ----------
         Hopcroft, Motwani & Ullman, section 3.2.2.
         """
-        return self.elimination_steps(order)[-1].regex()
+        # GNFA treats labels as regex text. Punctuation such as "." or "*"
+        # must remain literal in our AST, so only pass ordinary letters here.
+        if order is not None or not all(len(a) == 1 and a.isalnum() for a in self.input_symbols):
+            return self.elimination_steps(order)[-1].regex()
+        if isinstance(self, DFA):
+            gnfa = GNFA.from_dfa(self)
+        else:
+            # Remove epsilon first: a native GNFA may otherwise produce a
+            # standalone "?" for a loop labelled only with the empty word.
+            gnfa = GNFA.from_nfa(self.eliminate_lambda())
+        text = gnfa.to_regex()
+        return EMPTY if text is None else parse_regex(text)

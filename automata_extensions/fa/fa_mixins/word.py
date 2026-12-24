@@ -4,6 +4,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Dict, FrozenSet, List, Optional, Sequence, Tuple, Union
 
+from automata.fa.dfa import DFA
+from automata.fa.nfa import NFA
+
 from ...utils import (EPSILON, State, Symbol, state_label, to_symbols)
 
 Word = Union[str, Sequence[Symbol]]
@@ -102,6 +105,8 @@ class WordMixin:
         ----------
         O(|word| · (|Q| + |E|)).
         """
+        if isinstance(word, str) and isinstance(self, (DFA, NFA)):
+            return self.accepts_input(word)
         try:
             return bool(self.states_trace(word)[-1] & self._finals())
         except ValueError:

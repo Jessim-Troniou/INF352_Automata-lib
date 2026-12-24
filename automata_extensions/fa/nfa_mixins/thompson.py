@@ -57,7 +57,7 @@ def thompson(regex: Regex, edges: List[Tuple[str, str, str]],
 
 
 class ThompsonMixin:
-    """``from_regex`` as a class method (replaces the library construction)."""
+    """``from_regex`` for text or an explicit expression tree."""
 
     @classmethod
     def from_regex(
@@ -79,6 +79,13 @@ class ThompsonMixin:
         """
         node = parse_regex(regex) if isinstance(regex, str) else regex
         alphabet = node._alphabet(input_symbols)
+        # For text in the common grammar, delegate the normalised expression.
+        # AST input requests our explicit Thompson fragments. Empty languages
+        # and literal metacharacters have different meanings in the two parsers.
+        if isinstance(regex, str) and all(a.isalnum() and len(a) == 1 for a in alphabet):
+            text = str(node)
+            if "∅" not in text:
+                return super().from_regex(text, input_symbols=alphabet)
         edges: List[Tuple[str, str, str]] = []
         counter = [0]
         start, end = thompson(node, edges, counter)

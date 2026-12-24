@@ -8,6 +8,8 @@ from __future__ import annotations
 from collections import deque
 from typing import TYPE_CHECKING, Optional
 
+from automata.fa.dfa import DFA
+
 from ...utils import ensure_extended, state_key
 
 if TYPE_CHECKING:
@@ -58,7 +60,7 @@ class RelationsMixin:
         """
         a, b = self.to_dfa(), ensure_extended(other).to_dfa()
         require_same_alphabet(a, b)
-        return a.difference(b).is_empty()
+        return DFA.issubset(a, b)
 
     def is_equivalent(self, other) -> bool:
         """Decide ``L(self) = L(other)`` by double inclusion.
@@ -78,7 +80,7 @@ class RelationsMixin:
         """
         a, b = self.to_dfa(), ensure_extended(other).to_dfa()
         require_same_alphabet(a, b)
-        return a.intersection(b).is_empty()
+        return DFA.isdisjoint(a, b)
 
     def counterexample(self, other) -> Optional[str]:
         """Return a shortest word accepted by exactly one of the two automata.

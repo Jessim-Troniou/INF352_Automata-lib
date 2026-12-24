@@ -49,7 +49,8 @@ class RegexOptimumMixin:
         O(max_orders · |Q|^3).
         """
         orders = _orders(sorted_states(self.states), self._degrees(), max_orders)
-        return min((self.to_regex(o) for o in orders), key=_score)
+        candidates = itertools.chain([self.to_regex()], (self.to_regex(o) for o in orders))
+        return min(candidates, key=_score)
 
     def to_regex_arden_optimum(self, max_orders: int = 720) -> Regex:
         """Same search with Arden's method (orders of the non-initial states).

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from typing import Dict, Iterable, Tuple
 
+from automata.fa.dfa import DFA
+
 from ...utils import EPSILON, State, sorted_states
 from .scc import tarjan_components
 
@@ -67,6 +69,8 @@ class CycleMixin:
         ----------
         O(|Q| + |E|).
         """
+        if isinstance(self, DFA):
+            return self.isempty()
         return not (self.accessible_states() & self._finals())
 
     def is_finite(self) -> bool:
@@ -81,6 +85,8 @@ class CycleMixin:
         ----------
         O(|Q| + |E|).
         """
+        if isinstance(self, DFA):
+            return self.isfinite()
         useful = self.useful_states()
         if not useful:
             return True

@@ -1,10 +1,11 @@
 """Synchronous product and the operations built on it (items 23, 42, 43, 44)."""
 from __future__ import annotations
 
-from collections import deque
 from typing import TYPE_CHECKING, Callable
 
-from ...utils import ensure_extended, make_dfa, state_key
+from automata.fa.dfa import DFA
+
+from ...utils import ensure_extended, make_dfa
 from ..fa_mixins.relations import require_same_alphabet
 
 if TYPE_CHECKING:
@@ -31,30 +32,24 @@ class ProductMixin:
         ----------
         O(|Q1|·|Q2|·|Σ|).
         """
-        other = ensure_extended(other).to_dfa()
-        require_same_alphabet(self, other)
-        a, b = self.complete(), other.complete()
-        alphabet = sorted(a.input_symbols, key=state_key)
-        start = (a.initial_state, b.initial_state)
-        table = {}
-        queue = deque([start])
-        seen = {start}
-        while queue:
-            p, q = queue.popleft()
-            row = {}
-            for x in alphabet:
-                nxt = (a.transitions[p][x], b.transitions[q][x])
-                row[x] = nxt
-                if nxt not in seen:
-                    seen.add(nxt)
-                    queue.append(nxt)
-            table[(p, q)] = row
-        finals = {(p, q) for (p, q) in seen
+        a, b = self._operands(other)
+        # Reuse the native reachable-pair graph. Only the acceptance rule is custom.
+        graph = DFA.intersection(a, b, retain_names=True, minify=False)
+        finals = {(p, q) for p, q in graph.states
                   if is_final(p in a.final_states, q in b.final_states)}
-        return make_dfa(seen, a.input_symbols, table, start, finals)
+        return make_dfa(graph.states, graph.input_symbols, graph.transitions,
+                        graph.initial_state, finals)
 
-    def _finish(self, result, retain_names: bool, minify: bool):
-        """Apply optional minimisation to the product automaton."""
+    def _operands(self, other):
+        """Check the alphabet and keep both components total, including their sinks."""
+        right = ensure_extended(other).to_dfa()
+        require_same_alphabet(self, right)
+        return self.complete(), right.complete()
+
+    def _combine(self, other, operation, retain_names: bool, minify: bool):
+        """Preserve pair labels before applying the extension's naming convention."""
+        left, right = self._operands(other)
+        result = operation(left, right, retain_names=True, minify=False)
         return result.minimize(keep_original_names=retain_names) if minify else result
 
     def intersection(self, other, *,
@@ -65,7 +60,7 @@ class ProductMixin:
         ----------
         O(|Q1| · |Q2| · |Σ|).
         """
-        return self._finish(self.product(other, lambda x, y: x and y), retain_names, minify)
+        return self._combine(other, DFA.intersection, retain_names, minify)
 
     def union(self, other, *, retain_names: bool = False, minify: bool = False) -> ExtendedDFA:
         """Return the DFA of ``L1 ∪ L2``: product whose final pairs are final on one side.
@@ -74,7 +69,7 @@ class ProductMixin:
         ----------
         O(|Q1| · |Q2| · |Σ|).
         """
-        return self._finish(self.product(other, lambda x, y: x or y), retain_names, minify)
+        return self._combine(other, DFA.union, retain_names, minify)
 
     def difference(self, other, *, retain_names: bool = False, minify: bool = False) -> ExtendedDFA:
         """Return the DFA of ``L1 ∖ L2`` = ``L1 ∩ complement(L2)``.
@@ -83,6 +78,4 @@ class ProductMixin:
         ----------
         O(|Q1| · |Q2| · |Σ|).
         """
-        second = ensure_extended(other).to_dfa()
-        require_same_alphabet(self, second)
-        return self._finish(self.intersection(second.complement()), retain_names, minify)
+        return self._combine(other, DFA.difference, retain_names, minify)

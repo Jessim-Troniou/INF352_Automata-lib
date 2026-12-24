@@ -3,9 +3,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from collections import deque
-
-from ...utils import make_dfa, state_key
+from automata.fa.nfa import NFA
 
 if TYPE_CHECKING:
     from ..dfa import ExtendedDFA
@@ -25,33 +23,17 @@ class DeterminizationMixin:
 
         Complexity
         ----------
-        O(r · |Σ| · (|Q| + |E|)) for r reachable subsets, r ≤ 2^|Q|.
+        Precompute all ε-closures, then visit r reachable subsets, r ≤ 2^|Q|.
+        See docs/ALGORITHMES.md for the bound including closure unions.
 
         References
         ----------
         Rabin & Scott, 1959.
         """
-        table = self._transition_table()
-        alphabet = sorted(self.input_symbols, key=state_key)
-        start = self._close([self._initial()], table)
-        seen = {start}
-        queue = deque([start])
-        transitions = {}
-        while queue:
-            subset = queue.popleft()
-            row = {}
-            for a in alphabet:
-                step = set()
-                for q in subset:
-                    step |= table[q].get(a, frozenset())
-                nxt = self._close(step, table)
-                row[a] = nxt
-                if nxt not in seen:
-                    seen.add(nxt)
-                    queue.append(nxt)
-            transitions[subset] = row
-        finals = {s for s in seen if s & self._finals()}
-        return make_dfa(seen, self.input_symbols, transitions, start, finals)
+        from ..dfa import ExtendedDFA
+
+        partial = ExtendedDFA.from_nfa(self, retain_names=True, minify=False)
+        return partial.complete(trap_state=frozenset())
 
     def to_dfa(self) -> ExtendedDFA:
         """Alias of :meth:`determinize` (a DFA returns itself).
@@ -63,10 +45,5 @@ class DeterminizationMixin:
         return self.determinize()
 
     def eliminate_lambda(self) -> ExtendedNFA:
-        """Wrapper over :meth:`remove_epsilon_transitions` (replaces the library version).
-
-        Complexity
-        ----------
-        Same as :meth:`remove_epsilon_transitions`.
-        """
-        return self.remove_epsilon_transitions()
+        """Use the native ε-removal, including its pruning of unreachable states."""
+        return NFA.eliminate_lambda(self)

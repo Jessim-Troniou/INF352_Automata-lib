@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ...utils import make_dfa
+from automata.fa.dfa import DFA
 
 if TYPE_CHECKING:
     from ..dfa import ExtendedDFA
@@ -24,6 +24,5 @@ class ComplementMixin:
         O(|Q|·|Σ|).
         """
         full = self.complete()
-        flipped = make_dfa(full.states, full.input_symbols, full.transitions,
-                           full.initial_state, set(full.states) - set(full.final_states))
+        flipped = DFA.complement(full, minify=False)
         return flipped.minimize(keep_original_names=retain_names) if minify else flipped

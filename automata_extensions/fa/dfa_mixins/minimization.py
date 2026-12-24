@@ -10,7 +10,9 @@ from __future__ import annotations
 from itertools import combinations
 from typing import TYPE_CHECKING, Dict, FrozenSet, List, Optional
 
-from ...utils import State, make_dfa, sorted_states, state_key
+from automata.fa.dfa import DFA
+
+from ...utils import State, sorted_states, state_key
 
 if TYPE_CHECKING:
     from ..dfa import ExtendedDFA
@@ -161,23 +163,14 @@ class MinimizationMixin:
 
         Complexity
         ----------
-        Same as :meth:`pair_table`.
-
-        References
-        ----------
-        Hopcroft, Motwani & Ullman, section 4.4.
+        Native partition refinement on a complete DFA, plus optional renaming.
         """
-        d = self.complete()
-        d = d.induced_subautomaton(d.accessible_states())
-        classes = d.equivalence_classes()
-        owner = {q: c for c in classes for q in c}
-
-        def name(cls: FrozenSet[State]):
-            return sorted_states(cls)[0] if keep_original_names else cls
-
-        table: Dict = {}
-        for cls in classes:
-            rep = sorted_states(cls)[0]
-            table[name(cls)] = {a: name(owner[t]) for a, t in d.transitions[rep].items()}
-        finals = {name(c) for c in classes if next(iter(c)) in d.final_states}
-        return make_dfa(table.keys(), d.input_symbols, table, name(owner[d.initial_state]), finals)
+        full = self.complete()
+        if full.allow_partial:
+            # Even a total table may have been declared partial. In that mode
+            # automata-lib can discard a reachable rejecting sink.
+            full = type(self)(**{**full.input_parameters, "allow_partial": False})
+        minimum = DFA.minify(full, retain_names=True)
+        if not keep_original_names:
+            return minimum
+        return minimum.relabel({c: sorted_states(c)[0] for c in minimum.states})

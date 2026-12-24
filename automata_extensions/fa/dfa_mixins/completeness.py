@@ -3,7 +3,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Optional
 
-from ...utils import State, fresh_state, make_dfa
+from automata.fa.dfa import DFA
+
+from ...utils import State, fresh_state
 
 if TYPE_CHECKING:
     from ..dfa import ExtendedDFA
@@ -35,8 +37,4 @@ class CompletenessMixin:
         trap = fresh_state(self.states, "sink") if trap_state is None else trap_state
         if trap in self.states:
             raise ValueError("the trap state %r already exists" % (trap,))
-        table = {q: {a: self.transitions[q].get(a, trap) for a in self.input_symbols}
-                 for q in self.states}
-        table[trap] = {a: trap for a in self.input_symbols}
-        return make_dfa(set(self.states) | {trap}, self.input_symbols, table,
-                        self.initial_state, self.final_states)
+        return DFA.to_complete(self, trap_state=trap)
