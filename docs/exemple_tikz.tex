@@ -1,0 +1,17 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usetikzlibrary{automata,positioning,arrows.meta}
+\begin{document}
+\begin{tikzpicture}[->,>={Stealth[round]},shorten >=1pt,auto,semithick,initial text=]
+  \node[state,initial,accepting] (s0) at (0.00,-0.00) {0};
+  \node[state] (s1) at (2.89,-0.00) {1};
+  \node[state] (s2) at (5.78,-0.00) {2};
+  \path
+    (s0) edge  node {a} (s1)
+    (s0) edge [loop above] node {b} (s0)
+    (s1) edge  node {a} (s2)
+    (s1) edge [loop above] node {b} (s1)
+    (s2) edge [bend left=45] node {a} (s0)
+    (s2) edge [loop above] node {b} (s2)
+  ;
+\end{tikzpicture}
+\end{document}

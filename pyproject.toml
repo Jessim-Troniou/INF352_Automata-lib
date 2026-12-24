@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "automata-extensions"
+version = "1.0.0"
+description = "Educational extension of automata-lib 9.2.0 (inheritance + mixins): algorithms on finite automata, regular expressions and regular grammars."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["automata-lib==9.2.0"]
+
+[project.optional-dependencies]
+visual = ["automata-lib[visual]==9.2.0", "graphviz"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["automata_extensions*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.flake8]
+max-line-length = 100

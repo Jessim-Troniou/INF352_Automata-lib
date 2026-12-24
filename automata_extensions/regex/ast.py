@@ -1,0 +1,455 @@
+"""Regular expressions as an immutable abstract syntax tree (AST).
+
+The library ``automata-lib`` only manipulates regular expressions as strings.
+This module adds a real AST with:
+
+* *smart constructors* (:func:`union`, :func:`concat`, :func:`star`) that apply
+  the usual identities (``∅|r = r``, ``εr = r``, ``∅r = ∅``, ``(r*)* = r*``,
+  associativity, commutativity and idempotence of ``|``).  Two expressions that
+  are *similar* in Brzozowski's sense therefore become the *same* object, which
+  is what makes the set of derivatives finite;
+* ``nullable()`` and Brzozowski ``derivative()`` (exercise 49 of the project);
+* ``simplify()``, ``accepts()``, ``to_nfa()`` and ``to_dfa()``.
+
+Syntax of the textual form (see :func:`parse_regex`): ``|`` union, juxtaposition
+for concatenation, ``* + ?`` postfix operators, parentheses, ``()`` for the empty
+word and ``∅`` for the empty language.
+"""
+from __future__ import annotations
+
+from collections import deque
+from dataclasses import dataclass
+from typing import Dict, FrozenSet, Iterable, Optional, Sequence, Tuple
+
+_SPECIAL = set("|*+?()∅\\")
+
+
+class Regex:
+    """Abstract base class of regular-expression nodes."""
+
+    __slots__ = ()
+
+    # --- to be provided by the nodes ------------------------------------
+    def nullable(self) -> bool:
+        """Return ``True`` iff the empty word belongs to the language.
+
+        Complexity
+        ----------
+        O(size of the expression).
+        """
+        raise NotImplementedError
+
+    def derivative(self, symbol: str) -> "Regex":
+        """Return the Brzozowski derivative ``symbol⁻¹ L`` as a regex.
+
+        Complexity
+        ----------
+        O(size of the expression).
+        """
+        raise NotImplementedError
+
+    def symbols(self) -> FrozenSet[str]:
+        """Return the set of letters occurring in the expression.
+
+        Complexity
+        ----------
+        O(size of the expression).
+        """
+        raise NotImplementedError
+
+    def size(self) -> int:
+        """Return the number of AST nodes.
+
+        Complexity
+        ----------
+        O(size of the expression).
+        """
+        raise NotImplementedError
+
+    def _prec(self) -> int:
+        raise NotImplementedError
+
+    def _text(self) -> str:
+        raise NotImplementedError
+
+    # --- generic services -------------------------------------------------
+    def __str__(self) -> str:
+        return self._text()
+
+    def __repr__(self) -> str:
+        return "Regex(%r)" % self._text()
+
+    def __or__(self, other: "Regex") -> "Regex":
+        return union(self, other)
+
+    def union(self, other: "Regex") -> "Regex":
+        """Return ``self | other`` (normalised).
+
+        Complexity
+        ----------
+        O(n log n) for n alternatives.
+        """
+        return union(self, other)
+
+    def concat(self, other: "Regex") -> "Regex":
+        """Return the concatenation ``self other`` (normalised).
+
+        Complexity
+        ----------
+        O(n) for n factors.
+        """
+        return concat(self, other)
+
+    def star(self) -> "Regex":
+        """Return the Kleene star ``self*`` (normalised).
+
+        Complexity
+        ----------
+        O(1) plus the cost of the identities applied.
+        """
+        return star(self)
+
+    def derivative_word(self, word: Sequence[str]) -> "Regex":
+        """Derive successively by every letter of ``word``.
+
+        Complexity
+        ----------
+        O(|word| · cost of one derivative).
+        """
+        r = self
+        for a in word:
+            r = r.derivative(a)
+        return r
+
+    def accepts(self, word: Sequence[str]) -> bool:
+        """Return ``True`` iff ``word`` is in the language (``w ∈ L ⇔ ε ∈ w⁻¹L``).
+
+        Complexity
+        ----------
+        O(|word| · size of the derivatives).
+        """
+        return self.derivative_word(word).nullable()
+
+    def simplify(self) -> "Regex":
+        """Return the normal form obtained by rebuilding with the smart constructors.
+
+        Complexity
+        ----------
+        O(size of the expression · log).
+        """
+        return _rebuild(self)
+
+    def all_derivatives(self, input_symbols: Optional[Iterable[str]] = None) -> FrozenSet["Regex"]:
+        """Return every distinct derivative ``w⁻¹ L`` (this set is finite).
+
+        Complexity
+        ----------
+        O(#derivatives · |Σ| · cost of one derivative).
+        """
+        alphabet = sorted(self.symbols() if input_symbols is None else input_symbols)
+        start = self.simplify()
+        seen = {start}
+        queue = deque([start])
+        while queue:
+            r = queue.popleft()
+            for a in alphabet:
+                d = r.derivative(a)
+                if d not in seen:
+                    seen.add(d)
+                    queue.append(d)
+        return frozenset(seen)
+
+    def to_dfa(self, input_symbols: Optional[Iterable[str]] = None):
+        """Build the complete DFA of the *derivatives* (Brzozowski's construction).
+
+        The states are the regexes ``w⁻¹ L`` (named by their textual form), the
+        final ones are the nullable ones.
+
+        Complexity
+        ----------
+        O(#derivatives · |Σ| · cost of one derivative).
+        """
+        from ..utils import make_dfa
+
+        alphabet = frozenset(self.symbols() if input_symbols is None else input_symbols)
+        start = self.simplify()
+        names: Dict[Regex, str] = {start: str(start)}
+        queue = deque([start])
+        table: Dict[str, Dict[str, str]] = {}
+        while queue:
+            r = queue.popleft()
+            row: Dict[str, str] = {}
+            for a in sorted(alphabet):
+                d = r.derivative(a)
+                if d not in names:
+                    names[d] = str(d)
+                    queue.append(d)
+                row[a] = names[d]
+            table[names[r]] = row
+        finals = {name for r, name in names.items() if r.nullable()}
+        return make_dfa(names.values(), alphabet, table, names[start], finals)
+
+    def to_nfa(self, input_symbols: Optional[Iterable[str]] = None):
+        """Build the epsilon-NFA of Thompson's construction.
+
+        Complexity
+        ----------
+        O(size of the expression).
+        """
+        from ..fa.nfa import ExtendedNFA
+
+        return ExtendedNFA.from_regex(self, input_symbols=input_symbols)
+
+
+def _wrap(r: Regex, min_prec: int) -> str:
+    text = r._text()
+    return "(" + text + ")" if r._prec() < min_prec else text
+
+
+@dataclass(frozen=True, repr=False)
+class Empty(Regex):
+    """The empty language ``∅``."""
+
+    def nullable(self) -> bool:
+        return False
+
+    def derivative(self, symbol: str) -> Regex:
+        return EMPTY
+
+    def symbols(self) -> FrozenSet[str]:
+        return frozenset()
+
+    def size(self) -> int:
+        return 1
+
+    def _prec(self) -> int:
+        return 3
+
+    def _text(self) -> str:
+        return "∅"
+
+
+@dataclass(frozen=True, repr=False)
+class Epsilon(Regex):
+    """The language ``{ε}`` containing only the empty word."""
+
+    def nullable(self) -> bool:
+        return True
+
+    def derivative(self, symbol: str) -> Regex:
+        return EMPTY
+
+    def symbols(self) -> FrozenSet[str]:
+        return frozenset()
+
+    def size(self) -> int:
+        return 1
+
+    def _prec(self) -> int:
+        return 3
+
+    def _text(self) -> str:
+        return "()"
+
+
+@dataclass(frozen=True, repr=False)
+class Symbol(Regex):
+    """A single letter."""
+
+    char: str
+
+    def nullable(self) -> bool:
+        return False
+
+    def derivative(self, symbol: str) -> Regex:
+        return EPS if symbol == self.char else EMPTY
+
+    def symbols(self) -> FrozenSet[str]:
+        return frozenset([self.char])
+
+    def size(self) -> int:
+        return 1
+
+    def _prec(self) -> int:
+        return 3
+
+    def _text(self) -> str:
+        return ("\\" + self.char) if self.char in _SPECIAL else self.char
+
+
+@dataclass(frozen=True, repr=False)
+class Union(Regex):
+    """n-ary union, kept flat, duplicate-free and sorted (ACI normal form)."""
+
+    parts: Tuple[Regex, ...]
+
+    def nullable(self) -> bool:
+        return any(p.nullable() for p in self.parts)
+
+    def derivative(self, symbol: str) -> Regex:
+        return union(*(p.derivative(symbol) for p in self.parts))
+
+    def symbols(self) -> FrozenSet[str]:
+        return frozenset().union(*(p.symbols() for p in self.parts))
+
+    def size(self) -> int:
+        return 1 + sum(p.size() for p in self.parts)
+
+    def _has_epsilon(self) -> bool:
+        return any(isinstance(p, Epsilon) for p in self.parts)
+
+    def _prec(self) -> int:
+        return 2 if self._has_epsilon() else 0
+
+    def _text(self) -> str:
+        if self._has_epsilon():
+            rest = union(*(p for p in self.parts if not isinstance(p, Epsilon)))
+            return _wrap(rest, 3) + "?"
+        return "|".join(_wrap(p, 1) for p in self.parts)
+
+
+@dataclass(frozen=True, repr=False)
+class Concat(Regex):
+    """n-ary concatenation, kept flat (no ``ε`` and no ``∅`` inside)."""
+
+    parts: Tuple[Regex, ...]
+
+    def nullable(self) -> bool:
+        return all(p.nullable() for p in self.parts)
+
+    def derivative(self, symbol: str) -> Regex:
+        first, rest = self.parts[0], concat(*self.parts[1:])
+        result = concat(first.derivative(symbol), rest)
+        if first.nullable():
+            result = union(result, rest.derivative(symbol))
+        return result
+
+    def symbols(self) -> FrozenSet[str]:
+        return frozenset().union(*(p.symbols() for p in self.parts))
+
+    def size(self) -> int:
+        return 1 + sum(p.size() for p in self.parts)
+
+    def _prec(self) -> int:
+        return 1
+
+    def _text(self) -> str:
+        return "".join(_wrap(p, 2) for p in self.parts)
+
+
+@dataclass(frozen=True, repr=False)
+class Star(Regex):
+    """Kleene star."""
+
+    inner: Regex
+
+    def nullable(self) -> bool:
+        return True
+
+    def derivative(self, symbol: str) -> Regex:
+        return concat(self.inner.derivative(symbol), self)
+
+    def symbols(self) -> FrozenSet[str]:
+        return self.inner.symbols()
+
+    def size(self) -> int:
+        return 1 + self.inner.size()
+
+    def _prec(self) -> int:
+        return 2
+
+    def _text(self) -> str:
+        return _wrap(self.inner, 3) + "*"
+
+
+EMPTY = Empty()
+EPS = Epsilon()
+
+
+def union(*regexes: Regex) -> Regex:
+    """Smart union: flatten, drop ``∅``, deduplicate, sort, absorb ``ε`` if possible.
+
+    Complexity
+    ----------
+    O(n log n) for n alternatives.
+    """
+    flat = []
+    for r in regexes:
+        flat.extend(r.parts if isinstance(r, Union) else [r])
+    flat = [r for r in flat if not isinstance(r, Empty)]
+    unique = sorted(set(flat), key=lambda r: (r._text(), type(r).__name__))
+    # ε is redundant when another alternative is already nullable.
+    if any(isinstance(r, Epsilon) for r in unique) and any(
+            r.nullable() and not isinstance(r, Epsilon) for r in unique):
+        unique = [r for r in unique if not isinstance(r, Epsilon)]
+    if not unique:
+        return EMPTY
+    if len(unique) == 1:
+        return unique[0]
+    return Union(tuple(unique))
+
+
+def concat(*regexes: Regex) -> Regex:
+    """Smart concatenation: flatten, drop ``ε``, absorb on ``∅``.
+
+    Complexity
+    ----------
+    O(n) for n factors.
+    """
+    flat = []
+    for r in regexes:
+        flat.extend(r.parts if isinstance(r, Concat) else [r])
+    if any(isinstance(r, Empty) for r in flat):
+        return EMPTY
+    flat = [r for r in flat if not isinstance(r, Epsilon)]
+    if not flat:
+        return EPS
+    if len(flat) == 1:
+        return flat[0]
+    return Concat(tuple(flat))
+
+
+def star(r: Regex) -> Regex:
+    """Smart Kleene star: ``∅* = ε* = ε``, ``(r*)* = r*``, ``(ε|r)* = r*``.
+
+    Complexity
+    ----------
+    O(1) plus the cost of the identities applied.
+    """
+    if isinstance(r, (Empty, Epsilon)):
+        return EPS
+    if isinstance(r, Star):
+        return r
+    if isinstance(r, Union) and r._has_epsilon():
+        return star(union(*(p for p in r.parts if not isinstance(p, Epsilon))))
+    return Star(r)
+
+
+def plus(r: Regex) -> Regex:
+    """``r+ = r r*``.
+
+    Complexity
+    ----------
+    O(size of the expression).
+    """
+    return concat(r, star(r))
+
+
+def optional(r: Regex) -> Regex:
+    """``r? = ε | r``.
+
+    Complexity
+    ----------
+    O(size of the expression).
+    """
+    return union(EPS, r)
+
+
+def _rebuild(r: Regex) -> Regex:
+    if isinstance(r, Union):
+        return union(*(_rebuild(p) for p in r.parts))
+    if isinstance(r, Concat):
+        return concat(*(_rebuild(p) for p in r.parts))
+    if isinstance(r, Star):
+        return star(_rebuild(r.inner))
+    return r

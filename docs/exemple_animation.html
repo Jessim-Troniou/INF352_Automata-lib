@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Automaton animation</title>
+<style>body{font-family:Helvetica,Arial,sans-serif;margin:24px}
+#word span{display:inline-block;min-width:1.2em;padding:2px 4px;margin:1px;border:1px solid #bbb;
+border-radius:4px;text-align:center}#word span.done{background:#c8e6c9}
+#word span.next{background:#ffe082}button{font-size:16px;margin:8px 4px 8px 0;padding:4px 12px}
+#verdict{font-weight:bold;margin-top:8px}</style></head><body>
+<div id="word"></div><svg xmlns="http://www.w3.org/2000/svg" width="400" height="170" viewBox="0 0 400 170" font-family="Helvetica, Arial, sans-serif" font-size="15">
+<style>.state circle{fill:#fff;stroke:#333;stroke-width:1.5}.state.active circle{fill:#ffd54f}.edge{fill:none;stroke:#333;stroke-width:1.3}.lbl{fill:#222;text-anchor:middle}</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<line class="edge" x1="10.0" y1="70.0" x2="47.0" y2="70.0" marker-end="url(#arrow)"/>
+<line class="edge" x1="92.0" y1="70.0" x2="176.0" y2="70.0" marker-end="url(#arrow)"/>
+<text class="lbl" x="135.0" y="85.0">a</text>
+<path class="edge" d="M 59.0 50.0 C 38.0 4.0 102.0 4.0 81.0 47.0" marker-end="url(#arrow)"/>
+<text class="lbl" x="70.0" y="8.0">b</text>
+<line class="edge" x1="222.0" y1="70.0" x2="306.0" y2="70.0" marker-end="url(#arrow)"/>
+<text class="lbl" x="265.0" y="85.0">a</text>
+<path class="edge" d="M 189.0 50.0 C 168.0 4.0 232.0 4.0 211.0 47.0" marker-end="url(#arrow)"/>
+<text class="lbl" x="200.0" y="8.0">b</text>
+<path class="edge" d="M 308.0 70.0 Q 200.0 144.0 94.0 70.0" marker-end="url(#arrow)"/>
+<text class="lbl" x="200.0" y="114.7">a</text>
+<path class="edge" d="M 319.0 50.0 C 298.0 4.0 362.0 4.0 341.0 47.0" marker-end="url(#arrow)"/>
+<text class="lbl" x="330.0" y="8.0">b</text>
+<g class="state" id="st0"><circle cx="70.0" cy="70.0" r="22"/>
+<circle cx="70.0" cy="70.0" r="17"/>
+<text class="lbl" x="70.0" y="75.0">0</text></g>
+<g class="state" id="st1"><circle cx="200.0" cy="70.0" r="22"/>
+<text class="lbl" x="200.0" y="75.0">1</text></g>
+<g class="state" id="st2"><circle cx="330.0" cy="70.0" r="22"/>
+<text class="lbl" x="330.0" y="75.0">2</text></g>
+</svg>
+<div><button id="prev">◀ Back</button><button id="play">▶ Play</button>
+<button id="next">Next ▶</button><button id="reset">⟲ Reset</button></div>
+<div id="verdict"></div>
+<script>
+const data = {"word": ["a", "a", "a", "b"], "steps": [[0], [1], [2], [0], [0]], "accepted": true, "error": null};
+let i = 0, timer = null;
+const wordBox = document.getElementById('word');
+data.word.forEach((a, k) => { const s = document.createElement('span'); s.textContent = a || 'ε';
+  wordBox.appendChild(s); });
+if (!data.word.length) wordBox.textContent = '(empty word)';
+function show() {
+  document.querySelectorAll('.state').forEach(g => g.classList.remove('active'));
+  (data.steps[i] || []).forEach(k => document.getElementById('st' + k).classList.add('active'));
+  [...wordBox.children].forEach((s, k) => {
+    s.className = k < i ? 'done' : (k === i ? 'next' : ''); });
+  const last = i >= data.steps.length - 1;
+  document.getElementById('verdict').textContent = last
+    ? (data.accepted ? 'Word accepted ✔'
+       : 'Word rejected ✘' + (data.error ? ' (' + data.error + ')' : ''))
+    : 'Step ' + i + ' / ' + (data.steps.length - 1);
+}
+function next() { if (i < data.steps.length - 1) { i++; show(); } else stop(); }
+function stop() { if (timer) { clearInterval(timer); timer = null;
+  document.getElementById('play').textContent = '▶ Play'; } }
+document.getElementById('next').onclick = () => { stop(); next(); };
+document.getElementById('prev').onclick = () => { stop(); if (i > 0) { i--; show(); } };
+document.getElementById('reset').onclick = () => { stop(); i = 0; show(); };
+document.getElementById('play').onclick = () => { if (timer) { stop(); return; }
+  document.getElementById('play').textContent = '⏸ Pause'; timer = setInterval(next, 900); };
+show();
+</script></body></html>
