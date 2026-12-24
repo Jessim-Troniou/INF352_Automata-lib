@@ -14,17 +14,23 @@ python -m pytest -q -rs
 python -m pytest -q tests/test_dfa_algorithms.py::test_complement_forgetting_completion_would_be_wrong
 ```
 
-**Résultats de la validation sous Linux** — 952 cas réussis, aucun échec et
+**Résultats de la validation sous Linux** — 959 cas réussis, aucun échec et
 aucun test ignoré sur chacune des versions Python 3.10.22 et 3.12.14 avec
 automata-lib 9.2.0. Graphviz et pdflatex étaient présents. Sans ces outils,
 vérifier les tests ignorés au point 41.
 
 La suite inclut les 939 cas précédents, les 12 cas de
-[test_delegation.py](../tests/test_delegation.py) et le doctest de la figure
-3.1a. La commande par défaut collecte les tests du dossier tests et les
+[test_delegation.py](../tests/test_delegation.py), le doctest de la figure 3.1a et
+les 7 cas de [test_token_words.py](../tests/test_token_words.py).
+La commande par défaut collecte les tests du dossier tests et les
 exemples de docstrings du paquet.
 
 ### Portée des tests
+
+- Les cas sur les jetons vérifient que le symbole `go` reste distinct de la
+  suite de lettres `g`, `o`. Ils couvrent les témoins, les résiduels, les
+  classes, le monoïde et les dérivées. Deux conversions vérifient aussi les
+  collisions entre terminaux et noms de non-terminaux.
 
 - Les contrôles de délégation couvrent notamment les opérations mixtes,
   le puits vide, un DFA complet déclaré partiel, les symboles littéraux et les

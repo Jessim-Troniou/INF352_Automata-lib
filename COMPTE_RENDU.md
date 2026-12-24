@@ -7,7 +7,7 @@ automata-lib après la validation du notebook. Les contrôles utilisent les
 paquets officiels.
 
 - L’installation locale fonctionne avec Python 3.10 et 3.12 et automata-lib 9.2.0.
-  Les 952 cas pytest passent dans les deux environnements Linux avec Graphviz
+  Les 959 cas pytest passent dans les deux environnements Linux avec Graphviz
   et pdflatex. Le [tableau des tests](docs/VALIDATION.md) relie chaque objectif
   aux tests correspondants et précise la portée des contrôles.
 - Les validations ont notamment porté sur les alphabets, les automates partiels,
@@ -22,6 +22,11 @@ paquets officiels.
   Les docstrings internes et les coûts des points 54 et 62 ont été précisés.
 
 ### Changements depuis la première validation
+
+Les mots renvoyés par les méthodes de comparaison, de calcul des résiduels
+et du monoïde gardent les limites des jetons. Les noms des dérivées et
+des non-terminaux sont désambiguïsés en cas de collision. Les sept tests
+supplémentaires utilisent des alphabets distincts de ceux du TD.
 
 Le complément, les produits standard, la déterminisation et la minimisation
 utilisent les méthodes de la bibliothèque d’origine. Le miroir, l’étoile,

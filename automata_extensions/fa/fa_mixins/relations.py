@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Optional
 from automata.fa.dfa import DFA
 
 from ...utils import ensure_extended, state_key
+from ...utils.common import _Word, _append_symbol, _empty_word
 
 if TYPE_CHECKING:
     from ..dfa import ExtendedDFA
@@ -82,7 +83,7 @@ class RelationsMixin:
         require_same_alphabet(a, b)
         return DFA.isdisjoint(a, b)
 
-    def counterexample(self, other) -> Optional[str]:
+    def counterexample(self, other) -> Optional[_Word]:
         """Return a shortest word accepted by exactly one of the two automata.
 
         Breadth-first search of the synchronous product until the finality of the
@@ -98,7 +99,7 @@ class RelationsMixin:
         alphabet = sorted(a.input_symbols, key=state_key)
         start = (a.initial_state, b.initial_state)
         seen = {start}
-        queue = deque([(start, "")])
+        queue = deque([(start, _empty_word(alphabet))])
         while queue:
             (p, q), word = queue.popleft()
             if (p in a.final_states) != (q in b.final_states):
@@ -107,5 +108,5 @@ class RelationsMixin:
                 nxt = (a.transitions[p][x], b.transitions[q][x])
                 if nxt not in seen:
                     seen.add(nxt)
-                    queue.append((nxt, word + x))
+                    queue.append((nxt, _append_symbol(word, x)))
         return None

@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Dict, FrozenSet, List, Optional
 from automata.fa.dfa import DFA
 
 from ...utils import State, sorted_states, state_key
+from ...utils.common import _Word, _append_symbol, _empty_word
 
 if TYPE_CHECKING:
     from ..dfa import ExtendedDFA
@@ -102,7 +103,7 @@ class MinimizationMixin:
         """
         print(self.pair_table_str(show_round))
 
-    def distinguishing_word(self, p: State, q: State) -> Optional[str]:
+    def distinguishing_word(self, p: State, q: State) -> Optional[_Word]:
         """Return a shortest word separating the states ``p`` and ``q`` (``None`` if equivalent).
 
         Complexity
@@ -114,14 +115,14 @@ class MinimizationMixin:
         if p == q or pair not in marks:
             return None
         alphabet = sorted(d.input_symbols, key=state_key)
-        word = ""
+        word = _empty_word(alphabet)
         while marks[pair] > 0:
             r = marks[pair]
             p, q = sorted_states(pair)
             for a in alphabet:
                 image = frozenset((d.transitions[p][a], d.transitions[q][a]))
                 if len(image) == 2 and marks.get(image, r) < r:
-                    word += a
+                    word = _append_symbol(word, a)
                     pair = image
                     break
         return word

@@ -271,6 +271,12 @@ et le complément inverse l’acceptation sur l’alphabet donné.
   oblique inverse, par exemple `parse_regex(r"a\ b")` pour le mot `a b`.
 - Les comparaisons de langages exigent le même alphabet. Les opérations sur les
   lettres ne s’appliquent pas directement aux étiquettes rationnelles des GNFA.
+- Une chaîne se lit caractère par caractère. Pour un alphabet comportant des
+  jetons de plusieurs caractères, passez des séquences telles que `["go"]`.
+  Les témoins, représentants des résiduels et mots du monoïde sont alors des
+  tuples, y compris `()` pour le mot vide. Sur les alphabets du TD, ils
+  restent des chaînes. Pour les jetons longs, gardez l’arbre de l’expression.
+  Sa représentation textuelle ne conserve pas toujours les limites des jetons.
 - La déterminisation et la taille des expressions produites peuvent croître
   exponentiellement. `to_regex_optimum()` compare plusieurs ordres d’élimination
   sans garantir l’optimum global.

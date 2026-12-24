@@ -17,7 +17,13 @@ class GrammarMixin:
                  or set(names.values()) & set(map(str, self.input_symbols)))
         if clash:
             order = sorted_states(self.states)
-            names = {q: "Q%d" % i for i, q in enumerate(order)}
+            names = {}
+            i = 0
+            for q in order:
+                while f"Q{i}" in self.input_symbols:
+                    i += 1
+                names[q] = f"Q{i}"
+                i += 1
         return names
 
     def to_grammar(self) -> Grammar:

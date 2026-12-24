@@ -31,6 +31,11 @@ fermetures des cibles. Une borne prudente est D = O(n(n+m) + r(nm + kn)),
 avec des opérations de hachage élémentaires à coût constant. Les coûts de
 tri et de représentation des étiquettes peuvent s’y ajouter.
 
+Pour les points 25, 29, 59, 60 et 62, les mots renvoyés sont des chaînes sur
+les alphabets de lettres simples et des tuples de symboles dès que l’alphabet
+contient un jeton long. Cela distingue le jeton `go` de la suite `g`, `o`.
+Les coûts des parcours excluent la copie des mots sauf mention contraire.
+
 ## Niveau 1
 
 | # | Point du sujet | Méthode | Principe | Complexité |
@@ -104,6 +109,6 @@ tri et de représentation des étiquettes peuvent s’y ajouter.
 | 57 | Lemme d'Arden | `equations.arden(A, B)` | solution minimale de X = A·X ∪ B donnée par A\*·B | O(\|A\|+\|B\|) |
 | 58 | Systèmes d'équations rationnelles | `equation_system()`, `EquationSystem.solve(order)` → `ArdenSolution(regex, steps)` | une équation par état, élimination avec journal des étapes | O(n³) |
 | 59 | Classes de Myhill–Nerode | `myhill_nerode_classes()` | mot le plus court menant à chaque classe | O(n³k) |
-| 60 | Automate résiduel | `residual_automaton()`, `residual_words()` | états = quotients u⁻¹L après minimisation, mots en ordre longueur-lexicographique | O(n³k) |
+| 60 | Automate résiduel | `residual_automaton()`, `residual_words()` | états = quotients u⁻¹L après minimisation, mots en ordre longueur-lexicographique | raffinement O(nk log(n+1)), puis BFS et O(n²) au plus pour la copie des préfixes |
 | 61 | Morphismes | `is_morphism_to(other, map, strict)`, `quotient_by(map)`, `project(letter_map)`, `relabel(map)`, `renamed()` | vérification arc par arc ; fusion d'états ; renommage de lettres | O(n+m) |
 | 62 | Monoïde syntaxique | `syntactic_monoid()` → `SyntacticMonoid` (`len`, `words()`, `multiply`, `table()`, `idempotents()`, `is_aperiodic()`) | monoïde de transitions de l'automate **minimal**, engendré par BFS | raffinement O(nk log(n+1)), puis O(\|M\|·k·n) pour composer les transformations, hors copies des mots |

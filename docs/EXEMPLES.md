@@ -905,20 +905,20 @@ True
 
 ### 052 · `Automate.counterexample(other)`
 
-Renvoie un plus court mot distinguant les deux langages par parcours en largeur du produit. None signifie égalité. La chaîne vide peut être un témoin.
+Renvoie un plus court mot qui distingue les deux langages, ou None en cas d’égalité. Ici, le témoin est le jeton go. Les lettres g puis o donnent un autre mot.
 
 ```python
-from automata_extensions.examples import course_automata
-d = course_automata()["fig_3_1_a"]
-e = course_automata()["fig_3_1_d"]
-w = d.counterexample(e)
-print(w, d.accepts(w), e.accepts(w))
+from automata_extensions.regex import Symbol, EMPTY
+alphabet = {"g", "o", "go"}
+d = Symbol("go").to_dfa(alphabet)
+w = d.counterexample(EMPTY.to_dfa(alphabet))
+print(w, d.accepts(["go"]), d.accepts(["g", "o"]))
 ```
 
 **Sortie**
 
 ```text
-aa True False
+('go',) True False
 ```
 
 ### 053 · `Automate.is_universal()`

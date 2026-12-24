@@ -14,6 +14,17 @@ from typing import (Any, Dict, FrozenSet, Hashable, Iterable, List, Mapping,
 EPSILON = ""
 State = Hashable
 Symbol = str
+_Word = Union[str, Tuple[Symbol, ...]]
+
+
+def _empty_word(alphabet: Iterable[Symbol]) -> _Word:
+    """Use a tuple whenever concatenating labels could erase token boundaries."""
+    return "" if all(len(symbol) == 1 for symbol in alphabet) else ()
+
+
+def _append_symbol(word: _Word, symbol: Symbol) -> _Word:
+    """Extend a representative by exactly one letter or token."""
+    return word + symbol if isinstance(word, str) else word + (symbol,)
 
 
 def state_key(state: Any) -> Tuple[int, Any]:

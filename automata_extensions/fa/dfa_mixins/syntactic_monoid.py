@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import Dict, Iterator, List, Tuple
 
 from ...utils import state_key
+from ...utils.common import _Word, _append_symbol, _empty_word
 
 Transformation = Tuple[int, ...]
 
@@ -21,17 +22,17 @@ class SyntacticMonoid:
     alphabet: Tuple[str, ...]
     states: Tuple
     generators: Dict[str, Transformation]
-    elements: Dict[Transformation, str]
+    elements: Dict[Transformation, _Word]
 
     def __len__(self) -> int:
         """Count the distinct transformations in the monoid."""
         return len(self.elements)
 
-    def __iter__(self) -> Iterator[str]:
+    def __iter__(self) -> Iterator[_Word]:
         """Iterate over representatives in length-lexicographic order."""
         return iter(self.words())
 
-    def words(self) -> List[str]:
+    def words(self) -> List[_Word]:
         """Return the representative words in length-lexicographic order.
 
         Complexity
@@ -40,7 +41,7 @@ class SyntacticMonoid:
         """
         return sorted(self.elements.values(), key=lambda w: (len(w), w))
 
-    def transformation(self, word: str) -> Transformation:
+    def transformation(self, word: _Word) -> Transformation:
         """Return the transformation induced by ``word``.
 
         Complexity
@@ -53,7 +54,7 @@ class SyntacticMonoid:
             t = tuple(g[i] for i in t)
         return t
 
-    def multiply(self, u: str, v: str) -> str:
+    def multiply(self, u: _Word, v: _Word) -> _Word:
         """Return the representative word of the product ``u·v``.
 
         Complexity
@@ -63,7 +64,7 @@ class SyntacticMonoid:
         tu, tv = self.transformation(u), self.transformation(v)
         return self.elements[tuple(tv[i] for i in tu)]
 
-    def table(self) -> List[List[str]]:
+    def table(self) -> List[List[_Word]]:
         """Return the Cayley table (rows and columns follow :meth:`words`).
 
         Complexity
@@ -73,7 +74,7 @@ class SyntacticMonoid:
         ws = self.words()
         return [[self.multiply(u, v) for v in ws] for u in ws]
 
-    def idempotents(self) -> List[str]:
+    def idempotents(self) -> List[_Word]:
         """Return the representative words ``e`` such that ``e·e = e``.
 
         Complexity
@@ -133,7 +134,7 @@ class SyntacticMonoidMixin:
         alphabet = tuple(sorted(m.input_symbols, key=state_key))
         gens = {a: tuple(position[m.transitions[q][a]] for q in order) for a in alphabet}
         identity: Transformation = tuple(range(len(order)))
-        elements = {identity: ""}
+        elements = {identity: _empty_word(alphabet)}
         frontier = [identity]
         while frontier:
             nxt_frontier = []
@@ -141,7 +142,7 @@ class SyntacticMonoidMixin:
                 for a in alphabet:
                     new = tuple(gens[a][i] for i in t)
                     if new not in elements:
-                        elements[new] = elements[t] + a
+                        elements[new] = _append_symbol(elements[t], a)
                         nxt_frontier.append(new)
             frontier = nxt_frontier
         return SyntacticMonoid(alphabet, tuple(order), gens, elements)

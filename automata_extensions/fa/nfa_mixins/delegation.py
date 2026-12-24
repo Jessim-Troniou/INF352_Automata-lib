@@ -7,6 +7,7 @@ if TYPE_CHECKING:
     from ..dfa import ExtendedDFA
     from ..dfa_mixins.syntactic_monoid import SyntacticMonoid
     from ...utils import State
+    from ...utils.common import _Word
 
 
 class DeterminizedServicesMixin:
@@ -17,7 +18,7 @@ class DeterminizedServicesMixin:
 
         Complexity
         ----------
-        Determinisation, then O(r^3 · |Σ|) for r reachable subsets (r ≤ 2^|Q|).
+        Determinisation, then native refinement on the complete DFA.
         """
         return self.to_dfa().minimize(keep_original_names=keep_original_names)
 
@@ -39,7 +40,7 @@ class DeterminizedServicesMixin:
         """
         return self.to_dfa().residual_automaton()
 
-    def residual_words(self) -> dict[str, str]:
+    def residual_words(self) -> dict[str, _Word]:
         """Representative words of the residuals.
 
         Complexity
@@ -48,7 +49,7 @@ class DeterminizedServicesMixin:
         """
         return self.to_dfa().residual_words()
 
-    def myhill_nerode_classes(self) -> dict[str, frozenset[State]]:
+    def myhill_nerode_classes(self) -> dict[_Word, frozenset[State]]:
         """Myhill–Nerode classes of the language.
 
         Complexity

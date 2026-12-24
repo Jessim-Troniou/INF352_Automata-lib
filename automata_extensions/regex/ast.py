@@ -181,7 +181,7 @@ class Regex:
     def to_dfa(self, input_symbols: Optional[Iterable[str]] = None) -> ExtendedDFA:
         """Build the complete DFA of the *derivatives* (Brzozowski's construction).
 
-        The states are the regexes ``w⁻¹ L`` (named by their textual form), the
+        The states are the regexes ``w⁻¹ L`` (with unique display names), the
         final ones are the nullable ones.
 
         Complexity
@@ -193,6 +193,7 @@ class Regex:
         alphabet = self._alphabet(input_symbols)
         start = self.simplify()
         names: Dict[Regex, str] = {start: str(start)}
+        used = {names[start]}
         queue = deque([start])
         table: Dict[str, Dict[str, str]] = {}
         while queue:
@@ -201,7 +202,15 @@ class Regex:
             for a in sorted(alphabet):
                 d = r.derivative(a)
                 if d not in names:
-                    names[d] = str(d)
+                    # A token "go" and the sequence ("g", "o") print alike.
+                    label = str(d)
+                    if label in used:
+                        suffix = len(used)
+                        while f"{label} #{suffix}" in used:
+                            suffix += 1
+                        label = f"{label} #{suffix}"
+                    names[d] = label
+                    used.add(label)
                     queue.append(d)
                 row[a] = names[d]
             table[names[r]] = row

@@ -5,6 +5,7 @@ from collections import deque
 from typing import TYPE_CHECKING, Dict, FrozenSet
 
 from ...utils import State, make_dfa, state_key
+from ...utils.common import _Word, _append_symbol, _empty_word
 
 if TYPE_CHECKING:
     from ..dfa import ExtendedDFA
@@ -18,7 +19,7 @@ class ResidualMixin:
         m = self.minimize(keep_original_names=True)
         alphabet = sorted(m.input_symbols, key=state_key)
         names = {m.initial_state: "q0"}
-        words = {"q0": ""}
+        words = {"q0": _empty_word(alphabet)}
         queue = deque([m.initial_state])
         table: Dict[str, Dict[str, str]] = {}
         while queue:
@@ -28,7 +29,7 @@ class ResidualMixin:
                 t = m.transitions[s][a]
                 if t not in names:
                     names[t] = "q%d" % len(names)
-                    words[names[t]] = words[names[s]] + a
+                    words[names[t]] = _append_symbol(words[names[s]], a)
                     queue.append(t)
                 row[a] = names[t]
             table[names[s]] = row
@@ -48,16 +49,16 @@ class ResidualMixin:
         """
         return self._residuals()[0]
 
-    def residual_words(self) -> Dict[str, str]:
+    def residual_words(self) -> Dict[str, _Word]:
         """Return ``{state name: shortest word u}`` such that the state is ``u⁻¹L``.
 
         Complexity
         ----------
-        Same as :meth:`minimize`, O(|Q|^3 · |Σ|).
+        Partition refinement, then BFS and copies of the representative words.
         """
         return self._residuals()[1]
 
-    def myhill_nerode_classes(self) -> Dict[str, FrozenSet[State]]:
+    def myhill_nerode_classes(self) -> Dict[_Word, FrozenSet[State]]:
         """Return ``{shortest word u: class of states reached by words equivalent to u}``.
 
         Two words are Nerode-equivalent when they have the same residual; each class
@@ -69,16 +70,16 @@ class ResidualMixin:
         """
         d = self.complete()
         alphabet = sorted(d.input_symbols, key=state_key)
-        first_word = {d.initial_state: ""}
+        first_word = {d.initial_state: _empty_word(alphabet)}
         queue = deque([d.initial_state])
         while queue:
             s = queue.popleft()
             for a in alphabet:
                 t = d.transitions[s][a]
                 if t not in first_word:
-                    first_word[t] = first_word[s] + a
+                    first_word[t] = _append_symbol(first_word[s], a)
                     queue.append(t)
-        result: Dict[str, FrozenSet[State]] = {}
+        result: Dict[_Word, FrozenSet[State]] = {}
         for cls in d.equivalence_classes():
             reached = [first_word[q] for q in cls if q in first_word]
             if reached:
