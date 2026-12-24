@@ -9,15 +9,12 @@ from automata_extensions.utils import (ensure_extended, fresh_state, sorted_stat
 
 def build_gnfa():
     """i -a-> q, q -b-> q, q -ε-> f, with the 'None = no edge' convention of automata-lib."""
-    try:
-        return ExtendedGNFA(
-            states={"i", "q", "f"}, input_symbols={"a", "b"},
-            transitions={"i": {"i": None, "q": "a", "f": None},
-                         "q": {"i": None, "q": "b", "f": ""},
-                         "f": {}},
-            initial_state="i", final_state="f")
-    except Exception as exc:                                   # the real library may validate more
-        pytest.skip("GNFA could not be built: %r" % (exc,))
+    return ExtendedGNFA(
+        states={"i", "q", "f"}, input_symbols={"a", "b"},
+        transitions={"i": {"i": None, "q": "a", "f": None},
+                     "q": {"i": None, "q": "b", "f": ""},
+                     "f": {}},
+        initial_state="i", final_state="f")
 
 
 def test_gnfa_graph_algorithms():
@@ -75,3 +72,19 @@ def test_fresh_state_and_target_set():
 def test_ensure_extended_rejects_unknown_objects():
     with pytest.raises(TypeError):
         ensure_extended(object())
+
+
+def test_trim_empty_gnfa_keeps_endpoints_without_adding_a_path():
+    g = ExtendedGNFA(
+        states={"i", "q", "f"}, input_symbols={"a"},
+        transitions={"i": {"q": "a", "f": None},
+                     "q": {"q": "a", "f": None}, "f": {}},
+        initial_state="i", final_state="f",
+    )
+    trimmed = g.trim()
+    assert trimmed.states == {"i", "f"}
+    assert trimmed.initial_state == "i" and trimmed.final_state == "f"
+    assert trimmed.transitions["i"]["f"] is None
+    assert trimmed.is_empty() and trimmed.trim().is_empty()
+    assert trimmed.to_regex() is None
+    assert g.states == {"i", "q", "f"}

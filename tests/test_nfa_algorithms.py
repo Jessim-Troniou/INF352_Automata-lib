@@ -145,3 +145,14 @@ def test_letter_cycle_next_to_an_epsilon_cycle_is_infinite():
                                     "r": {"a": {"r"}}},
                        initial_state="p", final_states={"r"})
     assert not both.is_finite()
+
+
+def test_restrict_nfa_with_implicit_empty_row():
+    nfa = ExtendedNFA(states={"s", "f"}, input_symbols={"a"},
+                      transitions={"s": {"a": {"f"}}},
+                      initial_state="s", final_states={"f"})
+    for result in (nfa.trim(), nfa.induced_subautomaton({"s", "f"})):
+        assert result.accepts("a")
+        assert not result.accepts("aa")
+        assert not result.transitions["f"]
+    assert "f" not in nfa.transitions

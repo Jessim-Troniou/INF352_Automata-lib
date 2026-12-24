@@ -152,3 +152,18 @@ def test_equation_system(d):
     assert oracle.regex_language(other.regex, "ab", 6) == oracle.language(d, 6)
     with pytest.raises(ValueError):
         system.solve(order=["1"])
+
+
+@pytest.mark.parametrize("char", [" ", "\t", "\n", "\u00a0", "\\", "|", "∅"])
+def test_literal_roundtrip(char):
+    from automata_extensions.regex import Symbol
+
+    literal = Symbol(char)
+    assert parse_regex(str(literal)) == literal
+    assert parse_regex(" a \\" + char + " b ") == concat(Symbol("a"), literal, Symbol("b"))
+
+
+def test_whitespace_after_escaped_backslash():
+    assert parse_regex(r"a \\ b").accepts("a\\b")
+    assert not parse_regex(r"a \ b").accepts("ab")
+    assert parse_regex(r"a \ b").accepts("a b")

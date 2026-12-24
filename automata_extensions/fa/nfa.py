@@ -25,7 +25,10 @@ class ExtendedNFA(DeterminizationMixin, ThompsonMixin, GrammarNFAMixin, Determin
         return edges
 
     def _restrict(self, keep):
-        table = {q: {a: set(target_set(t)) & set(keep) for a, t in self.transitions[q].items()}
-                 for q in keep}
+        # automata-lib permits states with no outgoing row.
+        table = {
+            q: {a: target_set(t) & keep for a, t in self.transitions.get(q, {}).items()}
+            for q in keep
+        }
         return make_nfa(keep, self.input_symbols, table, self.initial_state,
                         set(self.final_states) & set(keep))

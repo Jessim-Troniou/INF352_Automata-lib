@@ -274,7 +274,9 @@ class Symbol(Regex):
         return 3
 
     def _text(self) -> str:
-        return ("\\" + self.char) if self.char in _SPECIAL else self.char
+        if self.char in _SPECIAL or self.char.isspace():
+            return "\\" + self.char
+        return self.char
 
 
 @dataclass(frozen=True, repr=False)

@@ -136,9 +136,13 @@ def test_complement_is_exact(d, messy):
 
 
 def test_complement_forgetting_completion_would_be_wrong(messy):
-    # words blocked by the partial DFA must be ACCEPTED by the complement
-    assert messy.complement().accepts("bb")
-    assert not messy.accepts("bb")
+    # "aa" blocks at state 1, whereas "bb" follows defined edges to state 4.
+    assert messy.states_trace("aa")[-1] == frozenset()
+    assert messy.states_trace("bb")[-1] == {"4"}
+    complement = messy.complement()
+    for word in ("aa", "bb"):
+        assert not messy.accepts(word)
+        assert complement.accepts(word)
 
 
 def test_complement_minify(d):

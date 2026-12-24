@@ -7,7 +7,7 @@ Grammar (``|`` has the lowest priority, ``*`` the highest)::
     repeat  -> atom ( '*' | '+' | '?' )*
     atom    -> letter | '(' union ')' | '∅' | '\\' any-char
 
-Spaces are ignored.  Complexity: O(n) for a text of length n.
+Unescaped whitespace is ignored.  Complexity: O(n) for a text of length n.
 """
 from __future__ import annotations
 
@@ -20,7 +20,16 @@ class RegexSyntaxError(ValueError):
 
 class _Parser:
     def __init__(self, text: str) -> None:
-        self.text = "".join(text.split())
+        # Consume escapes in pairs so an escaped backslash cannot quote the
+        # next space. Leave a dangling backslash for parse_atom to diagnose.
+        chars = iter(text)
+        parts = []
+        for char in chars:
+            if not char.isspace():
+                parts.append(char)
+            if char == "\\":
+                parts.append(next(chars, ""))
+        self.text = "".join(parts)
         self.pos = 0
 
     def peek(self):

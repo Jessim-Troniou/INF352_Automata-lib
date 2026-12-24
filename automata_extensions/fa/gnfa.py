@@ -46,6 +46,15 @@ class ExtendedGNFA(ExtendedFA, GNFA):
                             transitions=table, initial_state=self.initial_state,
                             final_state=self.final_state)
 
+    def trim(self) -> "ExtendedGNFA":
+        """Keep useful states and the two mandatory endpoints.
+
+        For an empty language both endpoints remain disconnected. Restricting
+        the original transitions cannot introduce a new accepting path.
+        """
+        keep = self.useful_states() | {self.initial_state, self.final_state}
+        return self._restrict(keep)
+
     def to_regex(self):
         """Library conversion (state elimination), kept untouched.
 
