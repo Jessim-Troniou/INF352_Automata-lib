@@ -127,20 +127,34 @@ tests/                  tests pytest et comparaisons indépendantes
 docs/ALGORITHMES.md     tableau point du sujet → méthode → complexité
 ```
 
-**Pourquoi des mixins ?** Un mixin ajoute des méthodes sans état ni `__init__`, il se place *avant* la
-classe de la bibliothèque dans l'héritage (`ExtendedDFA(…mixins…, ExtendedFA, DFA)`), reste visible des
-IDE et de `mypy`, et ne cache aucune modification (contrairement au monkey patching).
+### Ce que l’extension ajoute à automata-lib
 
-**Un seul endroit pour les algorithmes de graphe.** Les trois méthodes de base sont
-`_edges()` (liste de `(source, étiquette, cible)`), `_initial()` et `_finals()`. Tout le
-reste (BFS, accessibilité, SCC, cycles, DOT…) est écrit sur ces crochets, donc valable pour un DFA,
-un NFA (ε compris) et un GNFA (étiquettes = regex ; les algorithmes qui lisent des *lettres* lèvent
-`NotImplementedError`).
+Les mixins regroupent les opérations par domaine. Les classes étendues héritent
+des classes officielles et laissent les fichiers du paquet installé intacts.
+Les méthodes standard appellent la version 9.2.0 de la bibliothèque. Elles
+adaptent les arguments et les résultats pour rester utilisables dans le TD.
 
-**Conventions.** Les ensembles renvoyés sont des `frozenset` ; l'ordre de parcours est déterministe
-(`state_key` trie même des états hétérogènes ou des frozensets) ; ε s'écrit `''` comme dans
-`automata-lib` ; une méthode ne modifie jamais `self` ; pas de cache (un BFS est refait à chaque
-appel : simple, correct, et sans état caché dans un objet immuable).
+| Opération | Calcul de la bibliothèque | Apport de l’extension |
+|---|---|---|
+| Complétion et complément | `DFA.to_complete`, `DFA.complement` | Nom du puits, choix explicite de la minimisation |
+| Union, intersection et différence | Opérations de `DFA` sur les couples accessibles | Entrées mixtes, produit avec une condition finale au choix |
+| Déterminisation | `DFA.from_nfa` | Sous-ensembles visibles, ensemble vide ajouté seulement s’il est atteint |
+| Minimisation | `DFA.minify` sur un automate complet | Classes nommées, table des paires et suffixes témoins pour expliquer le résultat |
+| Langages | Union, concaténation, étoile, renversement et entrelacement de `NFA` | Conversion des DFA et conservation des méthodes étendues |
+| Expressions | `NFA.from_regex` et passage par `GNFA.to_regex` sur la syntaxe commune | Arbres de Thompson, symboles littéraux, ordre d’élimination explicite, dérivées et Arden |
+
+`eliminate_lambda()` applique la méthode native, qui peut supprimer des états
+inaccessibles. `remove_epsilon_transitions()` conserve tous les états pour
+comparer les transitions avant et après le calcul. Pour le renversement,
+la bibliothèque ajoute un état de départ auxiliaire. La double construction
+de Brzozowski travaille directement sur les ensembles de départ pour éviter
+de conserver cet état dans le minimum.
+
+Les méthodes de graphe utilisent les mêmes trois opérations internes pour les
+DFA, NFA et GNFA. Les étiquettes des GNFA sont des expressions rationnelles.
+Les traitements qui exigent des lettres individuelles leur sont donc inapplicables.
+La chaîne vide représente ε. Les méthodes de transformation préservent les
+objets d’origine. Des méthodes natives peuvent mettre en cache leurs résultats.
 
 ## Exemples indépendants
 
@@ -265,6 +279,6 @@ et le complément inverse l’acceptation sur l’alphabet donné.
 
 Le texte de la [licence MIT](LICENSE) de
 [Caleb Evans, automata-lib 9.2.0](https://pypi.org/project/automata-lib/9.2.0/)
-est conservé. Le [compte rendu initial](COMPTE_RENDU.md) décrit le développement
-avant la validation avec les paquets officiels. Les résultats actuels figurent
-dans le [guide de vérification](docs/VALIDATION.md).
+est conservé. Le [compte rendu](COMPTE_RENDU.md) distingue la version actuelle de la
+synthèse historique. Le [guide de vérification](docs/VALIDATION.md) relie les
+62 objectifs aux tests correspondants.

@@ -633,7 +633,7 @@ print(sorted(n.epsilon_closure_of_set({"0", "4"})))
 
 ### 036 · `Automate.remove_epsilon_transitions()`
 
-Propage les transitions et la finalité à travers les fermetures ε. Les branches non déterministes ordinaires subsistent.
+Propage les transitions et la finalité à travers les fermetures ε en gardant les états. Plusieurs cibles restent possibles.
 
 ```python
 from automata_extensions.examples import course_automata
@@ -650,7 +650,7 @@ True True
 
 ### 037 · `ExtendedNFA.eliminate_lambda()`
 
-Nom compatible avec la bibliothèque d’origine pour la suppression des transitions ε.
+Délègue la suppression des transitions ε à automata-lib. Cette variante retire aussi les états devenus inaccessibles.
 
 ```python
 from automata_extensions.examples import course_automata
@@ -666,7 +666,7 @@ True
 
 ### 038 · `ExtendedNFA.determinize()`
 
-Construit un DFA complet par sous-ensembles accessibles. L’ensemble vide sert de puits lorsqu’il est atteint.
+Conserve les sous-ensembles de DFA.from_nfa. Si une transition manque, complete ajoute l’ensemble vide comme puits.
 
 ```python
 from automata_extensions.examples import course_automata
@@ -748,7 +748,7 @@ print(sorted(p.states), p.is_complete())
 
 ### 043 · `ExtendedDFA.complement(retain_names=False, minify=False)`
 
-Complète avant d’inverser la finalité. Avec minify=True, minimise le résultat. retain_names réserve alors un nom initial par classe.
+Complète, puis appelle le complément natif. Avec minify=True, minimise le résultat. retain_names garde alors un représentant par classe.
 
 ```python
 from automata_extensions.examples import course_automata
@@ -786,7 +786,7 @@ True False
 
 ### 045 · `ExtendedDFA.product(other, is_final=lambda a, b: a and b)`
 
-Construit les couples accessibles. Le prédicat reçoit deux booléens de finalité. Par défaut, les deux doivent être vrais. Ici on demande le ou exclusif.
+Reprend les couples accessibles de l’intersection native. Le prédicat décide lesquels sont finaux. Ici, on demande le ou exclusif.
 
 ```python
 from automata_extensions.examples import course_automata
@@ -1060,7 +1060,7 @@ print([k.accepts(w) for w in ("", "aa", "b")])
 
 ### 061 · `Automate.reverse()`
 
-Inverse les arcs et échange départ et états finaux. Le résultat est un NFA qui reconnaît les mots lus à l’envers.
+Le renversement natif inverse les arcs. Un nouveau départ rejoint les anciens états finaux par ε. Le résultat est un NFA.
 
 ```python
 from automata_extensions.examples import course_automata
@@ -1283,7 +1283,7 @@ False True
 
 ### 074 · `ExtendedDFA.minimize(keep_original_names=False)`
 
-Complète, écarte les états inaccessibles et fusionne les états équivalents. Le paramètre conserve un représentant plutôt que la classe entière.
+Complète le DFA puis appelle minify de la bibliothèque. Les états du minimum sont les classes ou, sur demande, leurs représentants.
 
 ```python
 from automata_extensions.examples import course_automata
@@ -1300,7 +1300,7 @@ print(sorted(a.states), a.is_equivalent(f))
 
 ### 075 · `Automate.brzozowski_minimize()`
 
-Applique deux fois le renversement suivi d’une déterminisation. Le coût peut être exponentiel. Le résultat est ici isomorphe au minimum par table.
+Renverse et déterminise deux fois. Le coût peut être exponentiel. Le résultat est ici isomorphe au minimum calculé par minify.
 
 ```python
 from automata_extensions.examples import course_automata
@@ -2009,7 +2009,7 @@ True
 
 ### 117 · `ExtendedNFA.from_regex(regex, input_symbols=None)`
 
-Accepte une chaîne ou un objet Regex. On peut élargir explicitement l’alphabet, sans omettre les lettres de l’expression.
+Le texte de syntaxe commune passe par la bibliothèque. Un objet Regex utilise les fragments de Thompson. L’alphabet doit couvrir les lettres.
 
 ```python
 from automata_extensions import ExtendedNFA
@@ -2252,7 +2252,7 @@ print([len(z.internal_states()) for z in steps])
 
 ### 131 · `Automate.to_regex(order=None)`
 
-Élimine successivement les états. Pour la figure 3.1a, on obtient une ou plusieurs occurrences de a.
+Par défaut, passe par GNFA pour les lettres et chiffres. Un ordre explicite ou des symboles spéciaux utilisent les arbres de l’extension.
 
 ```python
 from automata_extensions.examples import course_automata
@@ -2268,7 +2268,7 @@ aa*
 
 ### 132 · `Automate.to_regex_optimum(max_orders=720)`
 
-Compare plusieurs ordres par taille d’arbre puis longueur de texte. Tous les ordres sont essayés ici. Aucune minimalité globale n’est garantie.
+Compare le résultat par défaut aux ordres essayés. Le choix dépend de la taille de l’arbre puis de la longueur du texte, sans garantie globale.
 
 ```python
 from automata_extensions.examples import course_automata

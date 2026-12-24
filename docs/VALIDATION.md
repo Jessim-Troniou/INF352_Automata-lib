@@ -14,13 +14,23 @@ python -m pytest -q -rs
 python -m pytest -q tests/test_dfa_algorithms.py::test_complement_forgetting_completion_would_be_wrong
 ```
 
-**Résultats de la validation sous Linux** — 939 cas réussis, aucun échec et
+**Résultats de la validation sous Linux** — 952 cas réussis, aucun échec et
 aucun test ignoré sur chacune des versions Python 3.10.22 et 3.12.14 avec
 automata-lib 9.2.0. Graphviz et pdflatex étaient présents. Sans ces outils,
 vérifier les tests ignorés au point 41.
 
+La suite inclut les 939 cas précédents, les 12 cas de
+[test_delegation.py](../tests/test_delegation.py) et le doctest de la figure
+3.1a. La commande par défaut collecte les tests du dossier tests et les
+exemples de docstrings du paquet.
+
 ### Portée des tests
 
+- Les contrôles de délégation couvrent notamment les opérations mixtes,
+  le puits vide, un DFA complet déclaré partiel, les symboles littéraux et les
+  deux modes de suppression des transitions ε. Comparer à la méthode native
+  vérifie l’adaptation des résultats. Les simulations sur mots bornés apportent
+  un contrôle indépendant des méthodes natives.
 - Les 41 automates du cours sont comparés à des objets reconstruits avec les
   classes natives DFA et NFA. L’égalité entre DFA porte sur tout le langage.
   Elle est vérifiée après émondage, déterminisation, suppression des ε,

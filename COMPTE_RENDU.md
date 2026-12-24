@@ -2,12 +2,12 @@
 
 ## État vérifié le 24 décembre 2026
 
-Le bilan ci-dessous complète la synthèse initiale. La version de référence est
-le [commit bf953bf](https://github.com/Jessim-Troniou/INF352_Automata-lib/commit/bf953bfeda89aecee431ea88aac7d865d8923019).
-Les vérifications reposent sur les paquets officiels.
+Ce bilan complète la synthèse initiale. Il inclut la révision des appels à
+automata-lib après la validation du notebook. Les contrôles utilisent les
+paquets officiels.
 
 - L’installation locale fonctionne avec Python 3.10 et 3.12 et automata-lib 9.2.0.
-  Les 939 cas pytest passent dans les deux environnements Linux avec Graphviz
+  Les 952 cas pytest passent dans les deux environnements Linux avec Graphviz
   et pdflatex. Le [tableau des tests](docs/VALIDATION.md) relie chaque objectif
   aux tests correspondants et précise la portée des contrôles.
 - Les validations ont notamment porté sur les alphabets, les automates partiels,
@@ -17,19 +17,24 @@ Les vérifications reposent sur les paquets officiels.
 - Les 44 cellules de code de la [démonstration](notebooks/Demonstration.ipynb)
   ont été rejouées dans l’ordre. Le [conducteur](notebooks/Conducteur.md)
   détaille les manipulations et les résultats attendus.
-- Cette révision documentaire rectifie l’exemple de la figure 3.1a et précise
-  les méthodes internes. Pour vérifier l’exemple, exécuter également
-  `python -m pytest -q --doctest-modules automata_extensions`.
+- L’exemple de la figure 3.1a distingue désormais `aa` (accepté) de `aab`
+  (refusé). Le doctest est inclus dans la commande de test habituelle.
+  Les docstrings internes et les coûts des points 54 et 62 ont été précisés.
 
-### Choix à connaître pour la reprise
+### Changements depuis la première validation
 
-Les classes étendent les classes officielles par héritage. Certaines méthodes
-délèguent le calcul à la bibliothèque, comme `ExtendedGNFA.to_regex`.
-D’autres explicitent les étapes d’un algorithme existant, comme la complétion
-avant le complément et le produit des couples accessibles. Ce choix pédagogique
-s’écarte de la recommandation de délégation systématique du § 4.2.
-Les transformations préservent les automates d’origine. Elles peuvent renvoyer
-le même objet si rien ne change, par exemple pour un DFA déjà complet.
+Le complément, les produits standard, la déterminisation et la minimisation
+utilisent les méthodes de la bibliothèque d’origine. Le miroir, l’étoile,
+l’union non déterministe, la concaténation et l’entrelacement passent par
+les méthodes de NFA. Le [README](README.md#architecture) explique les variantes
+de l’extension. Les opérations préservent les automates d’origine et peuvent
+renvoyer le même objet si rien ne change.
+
+La table des paires et les suffixes témoins expliquent les fusions du TD.
+La cellule 13 compare les classes obtenues à celles du raffinement natif.
+La cellule 14 contrôle le minimum par Brzozowski. La cellule 29 impose l’ordre
+A, B, C pour illustrer l’effet de l’ordre d’élimination. La cellule 43 montre
+également que l’arbre du langage vide contient une feuille et aucune lettre.
 
 Le [README](README.md) et les [algorithmes](docs/ALGORITHMES.md) décrivent
 l’interface actuelle, les limites et les coûts. Pour la suite, conserver les
