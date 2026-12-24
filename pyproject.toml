@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,9 @@ name = "automata-extensions"
 version = "1.0.0"
 description = "Educational extension of automata-lib 9.2.0 (inheritance + mixins): algorithms on finite automata, regular expressions and regular grammars."
 readme = "README.md"
-requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
 dependencies = ["automata-lib==9.2.0"]
 
 [project.optional-dependencies]

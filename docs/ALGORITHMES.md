@@ -1,13 +1,27 @@
 # Algorithmes implémentés — correspondance avec le cahier des charges
 
 Notations : `Q` états, `E` transitions, `Σ` alphabet, `n = |Q|`, `m = |E|`, `k = |Σ|`.
-Toutes les méthodes ne modifient jamais l'automate (`dfa2 = dfa.trim()`), renvoient des objets
+Les transformations préservent l'automate initial (`dfa2 = dfa.trim()`), renvoient des objets
 de la bibliothèque (`ExtendedDFA`, `ExtendedNFA`, `Regex`, `Grammar`…) et sont composables :
 `dfa.trim().minimize().to_regex()`.
 
 Les algorithmes « de graphe » sont écrits **une seule fois** au niveau `ExtendedFA` (trois crochets
 `_edges`, `_initial`, `_finals` suffisent) : ils fonctionnent donc sur `ExtendedDFA`, `ExtendedNFA`
 et `ExtendedGNFA`.
+
+[Tests de chaque objectif](VALIDATION.md)
+
+Les coûts de parcours supposent des listes d’adjacence déjà ordonnées.
+Pour rendre les sorties reproductibles, l’implémentation trie les états et les
+voisins. Cette préparation ajoute au plus O(n log n + m log m) comparaisons
+pour des clés de taille constante. Les coûts des opérations sur DFA supposent
+des entrées déterministes. Pour un NFA, ajouter la déterminisation si la méthode
+la délègue. On note r le nombre de sous-ensembles atteints, au plus 2ⁿ.
+
+Pour les points 39, 53, 54 et 58, les bornes cubiques comptent les opérations
+sur les expressions. Matérialiser les expressions peut coûter un temps et un
+espace exponentiels. Pour le point 57, Arden donne la plus petite solution
+et garantit l’unicité lorsque le coefficient ne contient pas ε.
 
 ## Niveau 1
 
@@ -20,7 +34,7 @@ et `ExtendedGNFA`.
 | 5 | États coaccessibles | `coaccessible_states()` | BFS sur le graphe **renversé** depuis les finals | O(n+m) |
 | 6 | Test de coaccessibilité | `is_coaccessible(q)` | appartenance | O(n+m) |
 | 7 | États utiles | `useful_states()` | accessibles ∩ coaccessibles | O(n+m) |
-| 8 | Émondage | `trim()` | restriction aux états utiles (garde l'état initial si L = ∅) | O(n+m) |
+| 8 | Émondage | `trim()` | restriction aux états utiles (pour ∅, garde l’initial et aussi le final obligatoire d’un GNFA) | O(n+m) |
 | 9 | Test émondé | `is_trim()` | tous les états sont utiles | O(n+m) |
 | 10 | Composantes fortement connexes | `strongly_connected_components()`, `is_strongly_connected()` | Tarjan itératif (index / low-link) | O(n+m) |
 | 11 | Existence d'un cycle | `has_cycle()` | DFS 3 couleurs : arête vers un sommet « gris » | O(n+m) |
@@ -30,7 +44,7 @@ et `ExtendedGNFA`.
 | 15 | Reconnaissance d'un mot | `accepts(w)` | simulation sur des ensembles d'états avec ε-fermeture | O(\|w\|(n+m)) |
 | 16 | Trace d'exécution | `run(w)`, `states_trace(w)`, `execution_trace(w)` | suite des configurations (états ou ensembles d'états), `Run.path()` → `q0 → q1 → accept` | O(\|w\|(n+m)) |
 | 17 | États atteignables depuis q | `reachable_states(q)` | BFS depuis q | O(n+m) |
-| 18 | Prédécesseurs / successeurs | `predecessors_graph(q)`, `successors_graph(q)` | parcours (inverse) des transitions | O(m) |
+| 18 | Prédécesseurs / successeurs | `predecessors_graph(q)`, `successors_graph(q)` | parcours (inverse) des transitions | O(n+m) |
 | 19 | Sous-automate induit | `induced_subautomaton(S)` | restriction des transitions à S | O(n+m) |
 | 20 | Test complet | `is_complete()` | chaque état a une transition par lettre | O(nk) |
 | 21 | Complétion | `complete(trap_state)` | ajout d'un puits `sink` | O(nk) |
@@ -38,22 +52,22 @@ et `ExtendedGNFA`.
 | 23 | Produit cartésien | `product(other, is_final)` | construction paresseuse : seuls les couples accessibles | O(n₁n₂k) |
 | 24 | Inclusion L1 ⊆ L2 | `is_included_in(other)` | L1 ∩ complément(L2) est vide | O(n₁n₂k) |
 | 25 | Égalité de langages | `is_equivalent(other)`, `counterexample(other)` | double inclusion ; BFS du produit pour le plus court mot séparant | O(n₁n₂k) |
-| 26 | Isomorphisme | `isomorphism_to(other)`, `is_isomorphic_to(other)` | appariement en ordre BFS + retour arrière (aucun retour pour un DFA : tout est forcé) | O(n²k) DFA, exponentiel NFA |
+| 26 | Isomorphisme | `isomorphism_to(other)`, `is_isomorphic_to(other)` | appariement en ordre BFS + retour arrière (appariement forcé sur la partie accessible d’un DFA) | recherche potentiellement factorielle sur NFA ou états inaccessibles |
 | 27 | Préfixe-clos | `is_prefix_closed()` | tous les états utiles sont finals | O(n+m) |
 | 28 | Plus grand sous-langage préfixe-clos | `prefix_closed_sublanguage()` | on ne garde que les états finals et leurs transitions | O(n+m) |
 | 29 | États distinguables | `distinguishable_states()`, `pair_table()`, `pair_table_str()`, `distinguishing_word(p,q)` | remplissage de table par tours synchrones (le tour = longueur du plus court mot séparant) | O(n³k) |
 | 30 | Classes de Myhill–Nerode | `equivalence_classes()` | classes de paires non marquées | O(n³k) |
 | 31 | Test minimal | `is_minimal()` | complet, accessible, classes singletons | O(n³k) |
 | 32 | Minimisation | `minimize(keep_original_names)` | retrait des inaccessibles puis fusion des classes | O(n³k) |
-| 33 | Test déterministe | `is_deterministic()` | aucune ε-transition, ≤ 1 cible par (état, lettre) | O(m) |
+| 33 | Test déterministe | `is_deterministic()` | aucune ε-transition, ≤ 1 cible par (état, lettre) | O(n+m) |
 | 34 | ε-fermeture | `epsilon_closure(q)`, `epsilon_closure_of_set(S)` | parcours des seules ε-transitions | O(n+m) |
-| 35 | Déterminisation | `determinize()` / `to_dfa()` | sous-ensembles accessibles, départ = ε-fermeture de l'initial | O(2ⁿk) |
+| 35 | Déterminisation | `determinize()` / `to_dfa()` | sous-ensembles accessibles, départ = ε-fermeture de l'initial | O(r·k·(n+m)) |
 | 36 | Renversement | `reverse()` | inversion des arêtes, initial ↔ finals (état initial frais si plusieurs finals) | O(n+m) |
 | 37 | Suppression des ε-transitions | `remove_epsilon_transitions()` | propagation via les ε-fermetures | O(n(n+m)) |
 | 38 | Langage universel | `is_universal()` | complément, puis test du vide | O(nk) DFA |
 | 39 | Élimination d'états d'un ε-AFEND normalisé | `to_generalized()`, `GeneralizedAutomaton.eliminate(q)`, `elimination_steps()` | un seul état initial sans arc entrant et un seul final sans arc sortant ; `p→q→r` devient `p -r1·r2*·r3→ r` | O(n³) |
 | 40 | Export DOT | `dot()` | texte pur, arêtes parallèles fusionnées | O(n+m) |
-| 41 | Export SVG / PDF / TikZ | `svg()`, `png()`, `pdf()`, `tikz()`, `latex()`, `animate(w)` | Graphviz si présent, sinon dessin intégré ; TikZ en Python pur ; animation HTML autonome | O(n+m) + mise en page |
+| 41 | Export SVG / PDF / TikZ | `svg()`, `png()`, `pdf()`, `tikz()`, `latex()`, `animate(w)` | PNG et PDF via Graphviz, SVG aussi disponible en Python ; TikZ en Python pur ; animation HTML autonome | O(n+m) + mise en page |
 
 ## Niveau 2
 
@@ -66,12 +80,12 @@ et `ExtendedGNFA`.
 | 46 | Étoile | `kleene_star()` | nouvel état initial et final, ε-arcs de bouclage | O(n+m) |
 | 47 | Quotient à gauche | `left_quotient_word(w)` | on lit w, on repart de l'état atteint | O(\|w\|+n+m) |
 | 48 | Quotient à droite | `right_quotient_word(w)` | DFA : finals' = {q : δ(q,w) ∈ F} ; général : dualité par `reverse()` | O(n·\|w\|) |
-| 49 | Dérivées de Brzozowski | `Regex.derivative(a)`, `derivative_word(w)`, `nullable()`, `all_derivatives()`, `to_dfa()` | AST + constructeurs intelligents (ACI) → ensemble fini de dérivées | O(taille) par dérivée |
+| 49 | Dérivées de Brzozowski | `Regex.derivative(a)`, `derivative_word(w)`, `nullable()`, `all_derivatives()`, `to_dfa()` | AST + constructeurs intelligents (ACI) → ensemble fini de dérivées | dépend de la taille des dérivées et du tri des alternatives |
 | 50 | Automate de Brzozowski | `brzozowski_minimize()` | det(rev(det(rev(A)))), sans état auxiliaire | O(2ⁿ) pire cas |
 | 51 | Regex → NFA | `ExtendedNFA.from_regex(r)`, `Regex.to_nfa()` | Thompson | O(\|r\|) |
-| 52 | NFA → DFA | `determinize()` | sous-ensembles | O(2ⁿk) |
+| 52 | NFA → DFA | `determinize()` | sous-ensembles | O(r·k·(n+m)) |
 | 53 | DFA → regex par élimination | `to_regex(order)`, `to_regex_optimum()` | élimination d'états ; l'« optimum » essaie plusieurs ordres | O(n³) / O(ordres·n³) |
-| 54 | DFA → regex par Arden | `to_regex_arden(order)`, `to_regex_arden_optimum()` | système d'équations résolu par pivot de Gauss + lemme d'Arden | O(n³) |
+| 54 | DFA → regex par Arden | `to_regex_arden(order)`, `to_regex_arden_optimum()` | système d'équations résolu par élimination de Gauss + lemme d'Arden | O(n³) |
 
 ## Niveau 3
 
@@ -79,9 +93,9 @@ et `ExtendedGNFA`.
 |---|---|---|---|---|
 | 55 | Automate ↔ grammaire régulière | `to_grammar()`, `to_left_grammar()`, `Grammar.to_nfa()`, `ExtendedNFA.from_grammar_string("S -> aS \| b")` | états = non-terminaux, arc = règle ; gauche-linéaire traité par miroir | O(n+m) |
 | 56 | Arbres de dérivation | `Grammar.parse(w)` → `ParseTree` ; `derivation_tree(w)` ; `leftmost_derivation()`, `rightmost_derivation()`, `to_dot()`, `to_svg()`, `draw()` | table de dérivation ascendante (ε-règles, règles unité et récursivité gauche gérées) | polynomial en \|w\| |
-| 57 | Lemme d'Arden | `equations.arden(A, B)` | X = A·X ∪ B ⇒ X = A\*·B | O(\|A\|+\|B\|) |
+| 57 | Lemme d'Arden | `equations.arden(A, B)` | solution minimale de X = A·X ∪ B donnée par A\*·B | O(\|A\|+\|B\|) |
 | 58 | Systèmes d'équations rationnelles | `equation_system()`, `EquationSystem.solve(order)` → `ArdenSolution(regex, steps)` | une équation par état, élimination avec journal des étapes | O(n³) |
 | 59 | Classes de Myhill–Nerode | `myhill_nerode_classes()` | mot le plus court menant à chaque classe | O(n³k) |
 | 60 | Automate résiduel | `residual_automaton()`, `residual_words()` | états = quotients u⁻¹L, mots en ordre longueur-lexicographique | O(n³k) |
-| 61 | Morphismes | `is_morphism_to(other, map, strict)`, `quotient_by(map)`, `project(letter_map)`, `relabel(map)`, `renamed()` | vérification arc par arc ; fusion d'états ; renommage de lettres | O(m) |
+| 61 | Morphismes | `is_morphism_to(other, map, strict)`, `quotient_by(map)`, `project(letter_map)`, `relabel(map)`, `renamed()` | vérification arc par arc ; fusion d'états ; renommage de lettres | O(n+m) |
 | 62 | Monoïde syntaxique | `syntactic_monoid()` → `SyntacticMonoid` (`len`, `words()`, `multiply`, `table()`, `idempotents()`, `is_aperiodic()`) | monoïde de transitions de l'automate **minimal**, engendré par BFS | O(\|M\|·k·n) |
