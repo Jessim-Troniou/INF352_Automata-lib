@@ -23,12 +23,15 @@ class GraphMixin:
 
     # ---- hooks (overridden by ExtendedDFA / ExtendedNFA / ExtendedGNFA) ----
     def _edges(self) -> List[Edge]:
+        """Return triples containing the source, label and target of each edge."""
         raise NotImplementedError
 
     def _initial(self) -> State:
+        """Return the state at which a run starts."""
         return self.initial_state
 
     def _finals(self) -> FrozenSet[State]:
+        """Return an immutable set of accepting states."""
         return frozenset(self.final_states)
 
     def _symbolic_edges(self) -> List[Edge]:
@@ -36,10 +39,12 @@ class GraphMixin:
         return self._edges()
 
     def _is_dfa_class(self) -> bool:
+        """Indicate whether each transition has a single deterministic target."""
         return False
 
     # ---- helpers -----------------------------------------------------------
     def _check_state(self, state: State) -> None:
+        """Raise ValueError if the state does not belong to this automaton."""
         if state not in self.states:
             raise ValueError("unknown state: %r" % (state,))
 
@@ -56,6 +61,7 @@ class GraphMixin:
         return {q: tuple(sorted_states(s)) for q, s in succ.items()}
 
     def _reverse_adjacency(self) -> Dict[State, Tuple[State, ...]]:
+        """List the distinct predecessors of every state in a stable order."""
         pred: Dict[State, Set[State]] = {q: set() for q in self.states}
         for p, _label, q in self._edges():
             pred[q].add(p)

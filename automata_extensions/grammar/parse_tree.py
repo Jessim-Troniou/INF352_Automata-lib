@@ -16,10 +16,12 @@ class Rule:
     rhs: Tuple[str, ...]
 
     def __str__(self) -> str:
+        """Display the production with an arrow and an explicit empty word."""
         return "%s -> %s" % (self.lhs, _form_str(self.rhs))
 
 
 def _form_str(form: Tuple[str, ...]) -> str:
+    """Render a sentential form, using epsilon for the empty form."""
     if not form:
         return "ε"
     if all(len(s) == 1 for s in form):
@@ -35,6 +37,7 @@ class Derivation:
     rules: Tuple[Rule, ...]
 
     def __len__(self) -> int:
+        """Count rule applications in the derivation."""
         return len(self.rules)
 
     def word(self) -> str:
@@ -56,6 +59,7 @@ class Derivation:
         return " => ".join(_form_str(f) for f in self.forms)
 
     def __str__(self) -> str:
+        """Display the successive sentential forms."""
         return self.sequence()
 
 
@@ -117,6 +121,7 @@ class ParseTree:
 
     # --- derivations ------------------------------------------------------
     def _derive(self, leftmost: bool) -> Derivation:
+        """Expand the leftmost or rightmost open node at each step."""
         current: List[ParseTree] = [self]
         forms = [(self.symbol,)]
         rules: List[Rule] = []
@@ -192,6 +197,7 @@ class ParseTree:
         return "\n".join(lines)
 
     def __str__(self) -> str:
+        """Display the tree using its plain-text drawing."""
         return self.draw()
 
     def to_dot(self) -> str:

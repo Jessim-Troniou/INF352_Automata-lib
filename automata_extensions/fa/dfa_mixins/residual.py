@@ -14,6 +14,7 @@ class ResidualMixin:
     """Residuals ``u⁻¹L`` of a regular language."""
 
     def _residuals(self):
+        """Return the residual DFA and a shortest word reaching each state."""
         m = self.minimize(keep_original_names=True)
         alphabet = sorted(m.input_symbols, key=state_key)
         names = {m.initial_state: "q0"}

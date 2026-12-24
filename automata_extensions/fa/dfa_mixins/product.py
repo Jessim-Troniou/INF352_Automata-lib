@@ -54,6 +54,7 @@ class ProductMixin:
         return make_dfa(seen, a.input_symbols, table, start, finals)
 
     def _finish(self, result, retain_names: bool, minify: bool):
+        """Apply optional minimisation to the product automaton."""
         return result.minimize(keep_original_names=retain_names) if minify else result
 
     def intersection(self, other, *,

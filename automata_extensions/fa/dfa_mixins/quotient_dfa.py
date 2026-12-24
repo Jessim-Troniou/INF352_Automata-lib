@@ -13,6 +13,7 @@ class DFAQuotientMixin:
     """``left_quotient_word`` / ``right_quotient_word`` returning a DFA."""
 
     def _delta_word(self, state, word):
+        """Follow a word from a specified state or return None on a missing edge."""
         for a in word:
             state = self.transitions[state].get(a)
             if state is None:
@@ -35,6 +36,7 @@ class DFAQuotientMixin:
         return self._requotient(target)
 
     def _requotient(self, target):
+        """Start at the new initial state and discard unreachable states."""
         keep = self.reachable_states(target)
         table = {q: {a: p for a, p in self.transitions[q].items() if p in keep} for q in keep}
         return make_dfa(keep, self.input_symbols, table, target, set(self.final_states) & keep)

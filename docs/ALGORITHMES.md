@@ -85,7 +85,7 @@ et garantit l’unicité lorsque le coefficient ne contient pas ε.
 | 51 | Regex → NFA | `ExtendedNFA.from_regex(r)`, `Regex.to_nfa()` | Thompson | O(\|r\|) |
 | 52 | NFA → DFA | `determinize()` | sous-ensembles | O(r·k·(n+m)) |
 | 53 | DFA → regex par élimination | `to_regex(order)`, `to_regex_optimum()` | élimination d'états ; l'« optimum » essaie plusieurs ordres | O(n³) / O(ordres·n³) |
-| 54 | DFA → regex par Arden | `to_regex_arden(order)`, `to_regex_arden_optimum()` | système d'équations résolu par élimination de Gauss + lemme d'Arden | O(n³) |
+| 54 | DFA → regex par Arden | `to_regex_arden(order)`, `to_regex_arden_optimum()` | système d’équations résolu par élimination de Gauss + lemme d’Arden | O(n³) par ordre, O(t·n³) pour t ordres essayés |
 
 ## Niveau 3
 
@@ -98,4 +98,4 @@ et garantit l’unicité lorsque le coefficient ne contient pas ε.
 | 59 | Classes de Myhill–Nerode | `myhill_nerode_classes()` | mot le plus court menant à chaque classe | O(n³k) |
 | 60 | Automate résiduel | `residual_automaton()`, `residual_words()` | états = quotients u⁻¹L, mots en ordre longueur-lexicographique | O(n³k) |
 | 61 | Morphismes | `is_morphism_to(other, map, strict)`, `quotient_by(map)`, `project(letter_map)`, `relabel(map)`, `renamed()` | vérification arc par arc ; fusion d'états ; renommage de lettres | O(n+m) |
-| 62 | Monoïde syntaxique | `syntactic_monoid()` → `SyntacticMonoid` (`len`, `words()`, `multiply`, `table()`, `idempotents()`, `is_aperiodic()`) | monoïde de transitions de l'automate **minimal**, engendré par BFS | O(\|M\|·k·n) |
+| 62 | Monoïde syntaxique | `syntactic_monoid()` → `SyntacticMonoid` (`len`, `words()`, `multiply`, `table()`, `idempotents()`, `is_aperiodic()`) | monoïde de transitions de l'automate **minimal**, engendré par BFS | minimisation O(n³k), puis O(\|M\|·k·n) pour composer les transformations, hors copies des mots |

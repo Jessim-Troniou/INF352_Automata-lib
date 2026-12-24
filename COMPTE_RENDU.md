@@ -1,4 +1,50 @@
-# Compte rendu — extension d'`automata-lib` (`automata_extensions`)
+# Compte rendu de l’extension automata-lib
+
+## État vérifié le 24 décembre 2026
+
+Le bilan ci-dessous complète la synthèse initiale. La version de référence est
+le [commit bf953bf](https://github.com/Jessim-Troniou/INF352_Automata-lib/commit/bf953bfeda89aecee431ea88aac7d865d8923019).
+Les vérifications reposent sur les paquets officiels.
+
+- L’installation locale fonctionne avec Python 3.10 et 3.12 et automata-lib 9.2.0.
+  Les 939 cas pytest passent dans les deux environnements Linux avec Graphviz
+  et pdflatex. Le [tableau des tests](docs/VALIDATION.md) relie chaque objectif
+  aux tests correspondants et précise la portée des contrôles.
+- Les validations ont notamment porté sur les alphabets, les automates partiels,
+  l’émondage des NFA et GNFA et les espaces protégés dans les expressions.
+- Le [manuel](docs/Documentation.pdf) présente 242 fiches. Chaque bloc a été
+  extrait du PDF et exécuté séparément sous les deux versions de Python.
+- Les 44 cellules de code de la [démonstration](notebooks/Demonstration.ipynb)
+  ont été rejouées dans l’ordre. Le [conducteur](notebooks/Conducteur.md)
+  détaille les manipulations et les résultats attendus.
+- Cette révision documentaire rectifie l’exemple de la figure 3.1a et précise
+  les méthodes internes. Pour vérifier l’exemple, exécuter également
+  `python -m pytest -q --doctest-modules automata_extensions`.
+
+### Choix à connaître pour la reprise
+
+Les classes étendent les classes officielles par héritage. Certaines méthodes
+délèguent le calcul à la bibliothèque, comme `ExtendedGNFA.to_regex`.
+D’autres explicitent les étapes d’un algorithme existant, comme la complétion
+avant le complément et le produit des couples accessibles. Ce choix pédagogique
+s’écarte de la recommandation de délégation systématique du § 4.2.
+Les transformations préservent les automates d’origine. Elles peuvent renvoyer
+le même objet si rien ne change, par exemple pour un DFA déjà complet.
+
+Le [README](README.md) et les [algorithmes](docs/ALGORITHMES.md) décrivent
+l’interface actuelle, les limites et les coûts. Pour la suite, conserver les
+comparaisons avec la bibliothèque d’origine et vérifier les nouveaux exemples
+dans un environnement vierge.
+
+---
+
+## Archive de la synthèse initiale
+
+Les sections 1 à 12 et la mémoire de travail qui suivent décrivent la situation
+avant les validations. Les 840 tests et les réserves sur les paquets simulés
+sont des données historiques. Pour reproduire la validation, utiliser les
+instructions et les chiffres en tête de ce document.
+
 
 Document autonome : un nouveau Claude (ou vous-même) doit pouvoir reprendre le projet sans la
 conversation d'origine. Structure demandée par le §6 du sujet.

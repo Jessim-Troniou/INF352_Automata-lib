@@ -6,6 +6,8 @@ edge is written as three characters ``<source><letter><target>``; ``~`` stands f
 
 >>> from automata_extensions.examples import course_automata
 >>> course_automata()["fig_3_1_a"].accepts("aab")
+False
+>>> course_automata()["fig_3_1_a"].accepts("aa")
 True
 """
 from __future__ import annotations
@@ -69,6 +71,7 @@ _SPECS = {
 
 
 def _edges(text: str):
+    """Decode the compact sequence of three-character edge descriptions."""
     tokens = text.replace(" ", "")
     if len(tokens) % 3:
         raise ValueError("malformed edge list: %r" % text)
@@ -76,6 +79,7 @@ def _edges(text: str):
 
 
 def _build(name: str):
+    """Build a course automaton, translating the epsilon marker."""
     kind, states, alphabet, initial, finals, edges = _SPECS[name]
     triples = [(p, EPSILON if a == "~" else a, q) for p, a, q in _edges(edges)]
     if kind == "dfa":

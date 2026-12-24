@@ -71,19 +71,24 @@ class Regex:
         raise NotImplementedError
 
     def _prec(self) -> int:
+        """Return the binding strength used to decide when parentheses are needed."""
         raise NotImplementedError
 
     def _text(self) -> str:
+        """Format this expression without any outer grouping added by its parent."""
         raise NotImplementedError
 
     # --- generic services -------------------------------------------------
     def __str__(self) -> str:
+        """Return the textual expression using the precedence of its operators."""
         return self._text()
 
     def __repr__(self) -> str:
+        """Show the expression in a diagnostic representation."""
         return "Regex(%r)" % self._text()
 
     def __or__(self, other: "Regex") -> "Regex":
+        """Build the normalised union of two expressions."""
         return union(self, other)
 
     def union(self, other: "Regex") -> "Regex":
@@ -216,6 +221,7 @@ class Regex:
 
 
 def _wrap(r: Regex, min_prec: int) -> str:
+    """Add parentheses if the parent operator requires tighter binding."""
     text = r._text()
     return "(" + text + ")" if r._prec() < min_prec else text
 
@@ -241,9 +247,11 @@ class Empty(Regex):
         return 1
 
     def _prec(self) -> int:
+        """Return the binding strength used to decide when parentheses are needed."""
         return 3
 
     def _text(self) -> str:
+        """Format this expression without any outer grouping added by its parent."""
         return "∅"
 
 
@@ -268,9 +276,11 @@ class Epsilon(Regex):
         return 1
 
     def _prec(self) -> int:
+        """Return the binding strength used to decide when parentheses are needed."""
         return 3
 
     def _text(self) -> str:
+        """Format this expression without any outer grouping added by its parent."""
         return "()"
 
 
@@ -297,9 +307,11 @@ class Symbol(Regex):
         return 1
 
     def _prec(self) -> int:
+        """Return the binding strength used to decide when parentheses are needed."""
         return 3
 
     def _text(self) -> str:
+        """Format this expression without any outer grouping added by its parent."""
         if self.char in _SPECIAL or self.char.isspace():
             return "\\" + self.char
         return self.char
@@ -328,12 +340,15 @@ class Union(Regex):
         return 1 + sum(p.size() for p in self.parts)
 
     def _has_epsilon(self) -> bool:
+        """Check for an explicit empty-word alternative in this union."""
         return any(isinstance(p, Epsilon) for p in self.parts)
 
     def _prec(self) -> int:
+        """Return the binding strength used to decide when parentheses are needed."""
         return 2 if self._has_epsilon() else 0
 
     def _text(self) -> str:
+        """Format this expression without any outer grouping added by its parent."""
         if self._has_epsilon():
             rest = union(*(p for p in self.parts if not isinstance(p, Epsilon)))
             return _wrap(rest, 3) + "?"
@@ -367,9 +382,11 @@ class Concat(Regex):
         return 1 + sum(p.size() for p in self.parts)
 
     def _prec(self) -> int:
+        """Return the binding strength used to decide when parentheses are needed."""
         return 1
 
     def _text(self) -> str:
+        """Format this expression without any outer grouping added by its parent."""
         return "".join(_wrap(p, 2) for p in self.parts)
 
 
@@ -396,9 +413,11 @@ class Star(Regex):
         return 1 + self.inner.size()
 
     def _prec(self) -> int:
+        """Return the binding strength used to decide when parentheses are needed."""
         return 2
 
     def _text(self) -> str:
+        """Format this expression without any outer grouping added by its parent."""
         return _wrap(self.inner, 3) + "*"
 
 
@@ -486,6 +505,7 @@ def optional(r: Regex) -> Regex:
 
 
 def _rebuild(r: Regex) -> Regex:
+    """Reconstruct an expression using the normalising constructors."""
     if isinstance(r, Union):
         return union(*(_rebuild(p) for p in r.parts))
     if isinstance(r, Concat):

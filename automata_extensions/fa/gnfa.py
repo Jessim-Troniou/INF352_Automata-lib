@@ -18,6 +18,7 @@ class ExtendedGNFA(ExtendedFA, GNFA):
     """Generalised NFA with the graph algorithms of the project."""
 
     def _edges(self) -> List[tuple]:
+        """Return triples containing the source, label and target of each edge."""
         edges = []
         for p in sorted_states(self.states):
             row = self.transitions.get(p, {})
@@ -28,16 +29,20 @@ class ExtendedGNFA(ExtendedFA, GNFA):
         return edges
 
     def _initial(self):
+        """Return the state at which a run starts."""
         return self.initial_state
 
     def _finals(self):
+        """Return an immutable set of accepting states."""
         return frozenset([self.final_state])
 
     def _symbolic_edges(self):
+        """Reject letter-based operations on regular-expression labels."""
         raise NotImplementedError("this algorithm needs letter-labelled edges (DFA/NFA), "
                                   "not the regex labels of a GNFA")
 
     def _restrict(self, keep):
+        """Build the subautomaton on the selected states, keeping internal edges."""
         if self.final_state not in keep:
             raise ValueError("the final state must be kept in a GNFA sub-automaton")
         table = {p: {q: lab for q, lab in self.transitions.get(p, {}).items() if q in keep}

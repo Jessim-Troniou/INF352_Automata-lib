@@ -11,6 +11,7 @@ class GrammarMixin:
     """``to_grammar`` (right-linear), ``to_left_grammar`` and ``derivation_tree``."""
 
     def _nonterminal_names(self) -> Dict[State, str]:
+        """Assign grammar symbols to states, renaming them in case of conflict."""
         names = {q: state_label(q) for q in self.states}
         clash = (len(set(names.values())) != len(names)
                  or set(names.values()) & set(map(str, self.input_symbols)))

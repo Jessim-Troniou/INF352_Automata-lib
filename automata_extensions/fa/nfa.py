@@ -16,6 +16,7 @@ class ExtendedNFA(DeterminizationMixin, ThompsonMixin, GrammarNFAMixin, Determin
     """A (possibly ε-) non-deterministic automaton with the algorithms of the project."""
 
     def _edges(self) -> List[tuple]:
+        """Return triples containing the source, label and target of each edge."""
         edges = []
         for q in sorted_states(self.states):
             row = self.transitions.get(q, {})
@@ -26,6 +27,7 @@ class ExtendedNFA(DeterminizationMixin, ThompsonMixin, GrammarNFAMixin, Determin
 
     def _restrict(self, keep):
         # automata-lib permits states with no outgoing row.
+        """Build the subautomaton on the selected states, keeping internal edges."""
         table = {
             q: {a: target_set(t) & keep for a, t in self.transitions.get(q, {}).items()}
             for q in keep

@@ -20,6 +20,7 @@ class MinimizationMixin:
     """Pair table, classes, ``minimize`` and ``is_minimal``."""
 
     def _marking(self):
+        """Mark distinguishable pairs by shortest separating suffix length."""
         d = self.complete()
         states = sorted_states(d.states)
         alphabet = sorted(d.input_symbols, key=state_key)

@@ -19,9 +19,11 @@ class RegexSyntaxError(ValueError):
 
 
 class _Parser:
+    """Recursive-descent reader for the regular-expression syntax."""
     def __init__(self, text: str) -> None:
         # Consume escapes in pairs so an escaped backslash cannot quote the
         # next space. Leave a dangling backslash for parse_atom to diagnose.
+        """Strip unescaped whitespace and start at the first character."""
         chars = iter(text)
         parts = []
         for char in chars:
@@ -33,14 +35,17 @@ class _Parser:
         self.pos = 0
 
     def peek(self):
+        """Read the current character without moving, or return None at the end."""
         return self.text[self.pos] if self.pos < len(self.text) else None
 
     def advance(self) -> str:
+        """Return the current character and move one position forward."""
         char = self.text[self.pos]
         self.pos += 1
         return char
 
     def parse_union(self) -> Regex:
+        """Parse alternatives separated by vertical bars."""
         parts = [self.parse_concat()]
         while self.peek() == "|":
             self.advance()
@@ -48,12 +53,14 @@ class _Parser:
         return union(*parts)
 
     def parse_concat(self) -> Regex:
+        """Parse a sequence of factors up to the end of the current alternative."""
         items = []
         while self.peek() not in (None, "|", ")"):
             items.append(self.parse_repeat())
         return concat(*items)
 
     def parse_repeat(self) -> Regex:
+        """Apply successive postfix operators to one atom."""
         node = self.parse_atom()
         while self.peek() in ("*", "+", "?"):
             op = self.advance()
@@ -61,6 +68,7 @@ class _Parser:
         return node
 
     def parse_atom(self) -> Regex:
+        """Read a group, empty language, escaped symbol or literal."""
         char = self.peek()
         if char == "(":
             self.advance()

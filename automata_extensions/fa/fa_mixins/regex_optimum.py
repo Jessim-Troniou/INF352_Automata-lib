@@ -26,6 +26,7 @@ def _orders(states: List[State], degree, max_orders: int) -> List[Tuple[State, .
 
 
 def _score(regex: Regex):
+    """Rank expressions by tree size, printed length and lexical order."""
     return (regex.size(), len(str(regex)), str(regex))
 
 
@@ -33,6 +34,7 @@ class RegexOptimumMixin:
     """Best expression over many orders (a heuristic: no global optimality guarantee)."""
 
     def _degrees(self):
+        """Sum the numbers of distinct incoming and outgoing neighbours."""
         out, inc = self._adjacency(), self._reverse_adjacency()
         return {q: len(out[q]) + len(inc[q]) for q in self.states}
 

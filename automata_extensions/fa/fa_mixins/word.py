@@ -40,6 +40,7 @@ class Run:
         return text + (" → accept" if self.accepted else " → reject")
 
     def __str__(self) -> str:
+        """Display the path and its acceptance verdict."""
         return self.path()
 
 
@@ -47,6 +48,7 @@ class WordMixin:
     """Simulation of the automaton on a word."""
 
     def _transition_table(self) -> Dict[State, Dict[Symbol, FrozenSet[State]]]:
+        """Index immutable target sets by source state and input symbol."""
         table: Dict[State, Dict[Symbol, set]] = {q: {} for q in self.states}
         for p, a, q in self._symbolic_edges():
             table[p].setdefault(a, set()).add(q)
@@ -54,6 +56,7 @@ class WordMixin:
 
     @staticmethod
     def _close(subset, table) -> FrozenSet[State]:
+        """Follow zero or more epsilon edges from the supplied states."""
         seen = set(subset)
         stack = list(seen)
         while stack:

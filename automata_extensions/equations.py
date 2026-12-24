@@ -40,6 +40,7 @@ class EquationSystem:
     """The system of equations attached to a finite automaton."""
 
     def __init__(self, variables: Iterable, initial, coefficients: Dict, constants: Dict) -> None:
+        """Copy the equations and use the empty language for missing constants."""
         self.variables: FrozenSet = frozenset(variables)
         self.initial = initial
         self._coeff = {v: dict(coefficients.get(v, {})) for v in self.variables}
@@ -72,10 +73,12 @@ class EquationSystem:
         return self._format(variable, self._coeff, self._const)
 
     def __str__(self) -> str:
+        """Render one equation per line in a stable variable order."""
         return "\n".join(self.equation(v) for v in sorted_states(self.variables))
 
     @staticmethod
     def _format(variable, coeff, const) -> str:
+        """Write one equation using its coefficients and constant term."""
         terms: List[str] = []
         for p in sorted_states(coeff[variable]):
             r = coeff[variable][p]

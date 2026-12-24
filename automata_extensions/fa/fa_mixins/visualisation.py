@@ -21,10 +21,12 @@ if TYPE_CHECKING:
 
 
 def _dot_executable() -> Optional[str]:
+    """Locate the Graphviz executable on the configured path."""
     return os.environ.get("GRAPHVIZ_DOT") or shutil.which("dot")
 
 
 def _quote(text: str) -> str:
+    """Escape a label for use in a quoted DOT string."""
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
@@ -33,6 +35,7 @@ _LATEX = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"
 
 
 def _latex_escape(text: str) -> str:
+    """Escape text for inclusion in a LaTeX label."""
     return "".join(_LATEX.get(ch, ch) for ch in text)
 
 
@@ -75,6 +78,7 @@ class VisualisationMixin:
         return graphviz.Source(self.dot())
 
     def _render(self, fmt: str) -> bytes:
+        """Run Graphviz on the DOT description and return the rendered bytes."""
         exe = _dot_executable()
         if exe is None:
             raise RuntimeError(

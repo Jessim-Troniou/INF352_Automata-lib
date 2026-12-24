@@ -22,7 +22,7 @@ _EPS_NAMES = {"ε", "eps", "epsilon", "λ", "lambda", "ϵ", "''", '""'}
 
 
 class Grammar:
-    """Immutable context-free grammar.
+    """Context-free grammar with frozen symbol sets and a tuple of rules.
 
     Parameters
     ----------
@@ -36,6 +36,7 @@ class Grammar:
 
     def __init__(self, nonterminals: Iterable[str], terminals: Iterable[str],
                  rules: Iterable[Rule], start: str) -> None:
+        """Freeze the symbol sets, deduplicate productions and validate the grammar."""
         self.nonterminals: FrozenSet[str] = frozenset(nonterminals)
         self.terminals: FrozenSet[str] = frozenset(terminals)
         seen: Dict[Rule, None] = {}
@@ -46,6 +47,7 @@ class Grammar:
         self._validate()
 
     def _validate(self) -> None:
+        """Check disjoint alphabets, the start symbol and every production."""
         if self.nonterminals & self.terminals:
             raise ValueError("terminals and non-terminals must be disjoint: %s"
                              % sorted(self.nonterminals & self.terminals))
@@ -111,6 +113,7 @@ class Grammar:
         return cls(nonterminals, terminals, rules, start or raw[0][0])
 
     def __str__(self) -> str:
+        """Group alternatives by their left-hand non-terminal."""
         groups: Dict[str, List[str]] = defaultdict(list)
         for rule in self.rules:
             groups[rule.lhs].append(_rhs_text(rule.rhs))
@@ -118,6 +121,7 @@ class Grammar:
         return "\n".join("%s -> %s" % (n, " | ".join(groups[n])) for n in order if n in groups)
 
     def __repr__(self) -> str:
+        """Return a diagnostic representation of the grammar."""
         return "Grammar(start=%r, rules=%d)" % (self.start, len(self.rules))
 
     # --------------------------------------------------------- classification
@@ -178,6 +182,7 @@ class Grammar:
         raise ValueError("the grammar is not regular (neither left- nor right-linear)")
 
     def _right_linear_nfa(self):
+        """Convert a right-linear grammar into an equivalent NFA."""
         states = set(self.nonterminals)
         final = fresh_state(states, "F")
         states.add(final)
@@ -251,6 +256,7 @@ class Grammar:
 
     def _cuts(self, symbols: Tuple[str, ...], i: int, j: int, tokens: Tuple[str, ...],
               chart) -> Optional[Tuple[int, ...]]:
+        """Find token boundaries that match the right-hand side in the parse chart."""
         def search(k: int, pos: int) -> Optional[List[int]]:
             if k == len(symbols):
                 return [pos] if pos == j else None
@@ -271,6 +277,7 @@ class Grammar:
         return None if found is None else tuple(found)
 
     def _tree(self, symbol: str, i: int, j: int, tokens, chart) -> ParseTree:
+        """Reconstruct a derivation tree from the rules and spans in the chart."""
         rule, cuts = chart[(symbol, i, j)]
         children = []
         for k, sym in enumerate(rule.rhs):
@@ -282,6 +289,7 @@ class Grammar:
 
 
 def _rhs_text(rhs: Tuple[str, ...]) -> str:
+    """Format a production body, separating long tokens with spaces."""
     if not rhs:
         return "ε"
     return "".join(rhs) if all(len(s) == 1 for s in rhs) else " ".join(rhs)

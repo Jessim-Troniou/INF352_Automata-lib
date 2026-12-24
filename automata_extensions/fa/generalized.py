@@ -19,6 +19,7 @@ class GeneralizedAutomaton:
 
     def __init__(self, states: Iterable[State], initial: State, final: State,
                  labels: Dict[Tuple[State, State], Regex]) -> None:
+        """Store the states, endpoints and regular-expression labels."""
         self.states: FrozenSet[State] = frozenset(states)
         self.initial = initial
         self.final = final
@@ -99,6 +100,7 @@ class GeneralizedAutomaton:
         return current
 
     def __str__(self) -> str:
+        """Display the labelled edges of the generalised automaton."""
         lines = ["%s -[%s]-> %s" % (state_label(p), r, state_label(q))
                  for (p, q), r in sorted(self.labels.items(),
                                          key=lambda kv: (str(kv[0][0]), str(kv[0][1])))]

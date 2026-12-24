@@ -73,6 +73,7 @@ class IsomorphismMixin:
 
     @staticmethod
     def _profiles(edges):
+        """Group outgoing and incoming labelled neighbours for state matching."""
         out, inc = {}, {}
         for p, a, q in edges:
             out.setdefault(p, []).append((a, q))
@@ -80,6 +81,7 @@ class IsomorphismMixin:
 
         class _Default(dict):
             def __missing__(self, key):
+                """Return an empty neighbourhood without inserting a dictionary entry."""
                 return []
 
         return _Default(out), _Default(inc)

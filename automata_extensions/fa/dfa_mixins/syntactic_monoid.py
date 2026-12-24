@@ -24,9 +24,11 @@ class SyntacticMonoid:
     elements: Dict[Transformation, str]
 
     def __len__(self) -> int:
+        """Count the distinct transformations in the monoid."""
         return len(self.elements)
 
     def __iter__(self) -> Iterator[str]:
+        """Iterate over representatives in length-lexicographic order."""
         return iter(self.words())
 
     def words(self) -> List[str]:

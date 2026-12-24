@@ -18,6 +18,7 @@ class ExtendedDFA(CompletenessMixin, ComplementMixin, MinimizationMixin, Product
 
     # ---- graph hooks ---------------------------------------------------------
     def _edges(self) -> List[tuple]:
+        """Return triples containing the source, label and target of each edge."""
         edges = []
         for q in sorted_states(self.states):
             row = self.transitions.get(q, {})
@@ -26,9 +27,11 @@ class ExtendedDFA(CompletenessMixin, ComplementMixin, MinimizationMixin, Product
         return edges
 
     def _is_dfa_class(self) -> bool:
+        """Indicate whether each transition has a single deterministic target."""
         return True
 
     def _restrict(self, keep):
+        """Build the subautomaton on the selected states, keeping internal edges."""
         table = {q: {a: p for a, p in self.transitions[q].items() if p in keep} for q in keep}
         return make_dfa(keep, self.input_symbols, table, self.initial_state,
                         set(self.final_states) & set(keep))
