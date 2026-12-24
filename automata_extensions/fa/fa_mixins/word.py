@@ -128,7 +128,7 @@ class WordMixin:
         accepted = error is None and bool(configs[-1] & self._finals())
         return Run(symbols, tuple(configs), accepted, error)
 
-    def execution_trace(self, word: Word):
+    def execution_trace(self, word: Word) -> list[tuple[State, Symbol, State]]:
         """Return the list of steps ``(source, letter, target)`` of the reading.
 
         For a deterministic automaton the ends are plain states and the list stops

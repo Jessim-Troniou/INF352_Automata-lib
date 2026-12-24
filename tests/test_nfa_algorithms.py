@@ -99,7 +99,7 @@ def test_shuffle(d, e):
                                       "x": {"a": "x", "b": "x"}},
                          initial_state="0", final_states={"1"})         # exactly "b"
     s = ab.shuffle(only_b)
-    assert {w for w in oracle.words("ab", 4) if s.accepts(w)} == {"abb", "bab", "abb"}
+    assert {w for w in oracle.words("ab", 4) if s.accepts(w)} == {"abb", "bab"}
 
 
 def test_thompson_from_regex():

@@ -1,9 +1,12 @@
 """Completeness of a DFA (items 20, 21)."""
 from __future__ import annotations
 
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 from ...utils import State, fresh_state, make_dfa
+
+if TYPE_CHECKING:
+    from ..dfa import ExtendedDFA
 
 
 class CompletenessMixin:
@@ -18,7 +21,7 @@ class CompletenessMixin:
         """
         return all(a in self.transitions[q] for q in self.states for a in self.input_symbols)
 
-    def complete(self, trap_state: Optional[State] = None):
+    def complete(self, trap_state: Optional[State] = None) -> ExtendedDFA:
         """Return an equivalent complete DFA: add a sink state for the missing transitions.
 
         Returns ``self`` when it is already complete (automata are immutable).

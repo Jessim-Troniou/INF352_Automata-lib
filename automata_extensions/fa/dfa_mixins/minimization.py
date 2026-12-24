@@ -8,9 +8,12 @@ two states.
 from __future__ import annotations
 
 from itertools import combinations
-from typing import Dict, FrozenSet, List, Optional
+from typing import TYPE_CHECKING, Dict, FrozenSet, List, Optional
 
 from ...utils import State, make_dfa, sorted_states, state_key
+
+if TYPE_CHECKING:
+    from ..dfa import ExtendedDFA
 
 
 class MinimizationMixin:
@@ -77,7 +80,7 @@ class MinimizationMixin:
         _d, states, _pairs, marks = self._marking()
         labels = [str(s) for s in states]
         width = max(len(s) for s in labels)
-        lines = [" " * width + " " + " ".join(l.ljust(width) for l in labels[:-1])]
+        lines = [" " * width + " " + " ".join(label.ljust(width) for label in labels[:-1])]
         for i in range(1, len(states)):
             cells = []
             for j in range(i):
@@ -148,7 +151,7 @@ class MinimizationMixin:
         return (self.is_complete() and self.accessible_states() == frozenset(self.states)
                 and all(len(c) == 1 for c in self.equivalence_classes()))
 
-    def minimize(self, keep_original_names: bool = False):
+    def minimize(self, keep_original_names: bool = False) -> ExtendedDFA:
         """Return the minimal complete DFA: drop unreachable states, merge equivalent ones.
 
         States of the result are the classes (frozensets) unless

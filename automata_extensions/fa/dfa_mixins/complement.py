@@ -1,13 +1,18 @@
 """Complement of a DFA (item 22)."""
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from ...utils import make_dfa
+
+if TYPE_CHECKING:
+    from ..dfa import ExtendedDFA
 
 
 class ComplementMixin:
     """``complement`` (complete first, then swap final and non-final states)."""
 
-    def complement(self, retain_names: bool = False, minify: bool = False):
+    def complement(self, retain_names: bool = False, minify: bool = False) -> ExtendedDFA:
         """Return the DFA of Σ* ∖ L (over the alphabet of the automaton).
 
         A frequent mistake is to forget the completion: without the sink state the

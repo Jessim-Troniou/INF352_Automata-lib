@@ -1,9 +1,13 @@
 """Epsilon-closures and epsilon-transition removal (items 34 and 37)."""
 from __future__ import annotations
 
-from typing import FrozenSet, Iterable
+from typing import TYPE_CHECKING, FrozenSet, Iterable
 
 from ...utils import EPSILON, State, make_nfa
+
+if TYPE_CHECKING:
+    from ..dfa import ExtendedDFA
+    from ..nfa import ExtendedNFA
 
 
 class EpsilonMixin:
@@ -30,7 +34,7 @@ class EpsilonMixin:
         """
         return self.epsilon_closure_of_set([state])
 
-    def remove_epsilon_transitions(self):
+    def remove_epsilon_transitions(self) -> ExtendedDFA | ExtendedNFA:
         """Return an equivalent automaton without ε-transitions.
 
         Propagation through closures: ``p -a-> q`` whenever ``r -a-> q`` for some

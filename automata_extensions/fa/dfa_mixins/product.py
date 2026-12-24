@@ -2,16 +2,21 @@
 from __future__ import annotations
 
 from collections import deque
-from typing import Callable
+from typing import TYPE_CHECKING, Callable
 
 from ...utils import ensure_extended, make_dfa, state_key
 from ..fa_mixins.relations import require_same_alphabet
+
+if TYPE_CHECKING:
+    from ..dfa import ExtendedDFA
 
 
 class ProductMixin:
     """``product``, ``union``, ``intersection``, ``difference`` on DFAs."""
 
-    def product(self, other, is_final: Callable[[bool, bool], bool] = lambda a, b: a and b):
+    def product(
+        self, other, is_final: Callable[[bool, bool], bool] = lambda a, b: a and b,
+    ) -> ExtendedDFA:
         """Return the product DFA, built lazily: only the reachable pairs are created.
 
         ``is_final(p_is_final, q_is_final)`` decides which pairs are final
@@ -51,7 +56,8 @@ class ProductMixin:
     def _finish(self, result, retain_names: bool, minify: bool):
         return result.minimize(keep_original_names=retain_names) if minify else result
 
-    def intersection(self, other, *, retain_names: bool = False, minify: bool = False):
+    def intersection(self, other, *,
+                     retain_names: bool = False, minify: bool = False) -> ExtendedDFA:
         """Return the DFA of ``L1 ∩ L2``: product whose final pairs are final on both sides.
 
         Complexity
@@ -60,7 +66,7 @@ class ProductMixin:
         """
         return self._finish(self.product(other, lambda x, y: x and y), retain_names, minify)
 
-    def union(self, other, *, retain_names: bool = False, minify: bool = False):
+    def union(self, other, *, retain_names: bool = False, minify: bool = False) -> ExtendedDFA:
         """Return the DFA of ``L1 ∪ L2``: product whose final pairs are final on one side.
 
         Complexity
@@ -69,7 +75,7 @@ class ProductMixin:
         """
         return self._finish(self.product(other, lambda x, y: x or y), retain_names, minify)
 
-    def difference(self, other, *, retain_names: bool = False, minify: bool = False):
+    def difference(self, other, *, retain_names: bool = False, minify: bool = False) -> ExtendedDFA:
         """Return the DFA of ``L1 ∖ L2`` = ``L1 ∩ complement(L2)``.
 
         Complexity

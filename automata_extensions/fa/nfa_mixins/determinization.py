@@ -1,15 +1,21 @@
 """Subset construction (items 35, 52)."""
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from collections import deque
 
 from ...utils import make_dfa, state_key
+
+if TYPE_CHECKING:
+    from ..dfa import ExtendedDFA
+    from ..nfa import ExtendedNFA
 
 
 class DeterminizationMixin:
     """``determinize`` / ``to_dfa`` / ``eliminate_lambda``."""
 
-    def determinize(self):
+    def determinize(self) -> ExtendedDFA:
         """Return the complete DFA of the subset construction.
 
         The initial subset is the ε-closure of the initial state; from a subset S
@@ -19,7 +25,7 @@ class DeterminizationMixin:
 
         Complexity
         ----------
-        O(2^|Q| · |Σ|) in the worst case.
+        O(r · |Σ| · (|Q| + |E|)) for r reachable subsets, r ≤ 2^|Q|.
 
         References
         ----------
@@ -47,7 +53,7 @@ class DeterminizationMixin:
         finals = {s for s in seen if s & self._finals()}
         return make_dfa(seen, self.input_symbols, transitions, start, finals)
 
-    def to_dfa(self):
+    def to_dfa(self) -> ExtendedDFA:
         """Alias of :meth:`determinize` (a DFA returns itself).
 
         Complexity
@@ -56,7 +62,7 @@ class DeterminizationMixin:
         """
         return self.determinize()
 
-    def eliminate_lambda(self):
+    def eliminate_lambda(self) -> ExtendedNFA:
         """Wrapper over :meth:`remove_epsilon_transitions` (replaces the library version).
 
         Complexity

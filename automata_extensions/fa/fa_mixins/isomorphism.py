@@ -16,12 +16,12 @@ class IsomorphismMixin:
         States are matched following a BFS order from the initial state; for each
         state, candidates are pruned by finality and degree profile and checked for
         consistency with the states already matched (backtracking).  For a DFA the
-        initial state forces every choice, so no backtracking happens.
+        initial state forces the mapping of all reachable states only.
 
         Complexity
         ----------
-        O(|Q|^2 · |Σ|) for a DFA (every choice is forced); exponential in the worst case
-        for an NFA.
+        Backtracking can be factorial for NFAs and for unreachable components
+        of DFAs. For accessible DFAs only one mapping can succeed.
         """
         other = ensure_extended(other)
         edges_a, edges_b = set(self._symbolic_edges()), set(other._symbolic_edges())
@@ -32,7 +32,8 @@ class IsomorphismMixin:
         out_a, in_a = self._profiles(edges_a)
         out_b, in_b = self._profiles(edges_b)
         order = self.bfs()
-        order += [q for q in sorted_states(self.states) if q not in set(order)]
+        order.extend(sorted_states(self.states.difference(order)))
+        candidates = sorted_states(other.states)
         mapping: Dict[State, State] = {}
         inverse: Dict[State, State] = {}
 
@@ -59,7 +60,7 @@ class IsomorphismMixin:
             if i == len(order):
                 return True
             p = order[i]
-            for c in sorted_states(other.states):
+            for c in candidates:
                 if c in inverse or not consistent(p, c):
                     continue
                 mapping[p], inverse[c] = c, p

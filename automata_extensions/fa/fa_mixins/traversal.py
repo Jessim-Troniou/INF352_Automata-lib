@@ -17,7 +17,7 @@ class TraversalMixin:
 
         Complexity
         ----------
-        O(|Q| + |E|).
+        O(|Q| + |E|) after sorting adjacency lists for deterministic visits.
         """
         start = self._initial() if start is None else start
         self._check_state(start)
@@ -40,7 +40,7 @@ class TraversalMixin:
 
         Complexity
         ----------
-        O(|Q| + |E|).
+        O(|Q| + |E|) after sorting adjacency lists for deterministic visits.
         """
         start = self._initial() if start is None else start
         self._check_state(start)

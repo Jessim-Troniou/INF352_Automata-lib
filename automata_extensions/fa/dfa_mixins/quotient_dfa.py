@@ -1,9 +1,12 @@
 """DFA-valued quotients by a word (items 47, 48)."""
 from __future__ import annotations
 
-from typing import Sequence, Union
+from typing import TYPE_CHECKING, Sequence, Union
 
 from ...utils import make_dfa, to_symbols
+
+if TYPE_CHECKING:
+    from ..dfa import ExtendedDFA
 
 
 class DFAQuotientMixin:
@@ -16,7 +19,7 @@ class DFAQuotientMixin:
                 return None
         return state
 
-    def left_quotient_word(self, word: Union[str, Sequence[str]]):
+    def left_quotient_word(self, word: Union[str, Sequence[str]]) -> ExtendedDFA:
         """Return the DFA of ``{u : w·u ∈ L}``: same transitions, new initial state δ(q0, w).
 
         Complexity
@@ -36,7 +39,7 @@ class DFAQuotientMixin:
         table = {q: {a: p for a, p in self.transitions[q].items() if p in keep} for q in keep}
         return make_dfa(keep, self.input_symbols, table, target, set(self.final_states) & keep)
 
-    def right_quotient_word(self, word: Union[str, Sequence[str]]):
+    def right_quotient_word(self, word: Union[str, Sequence[str]]) -> ExtendedDFA:
         """Return the DFA of ``{u : u·w ∈ L}``: a state is final iff reading ``w`` from it
         reaches a final state.
 

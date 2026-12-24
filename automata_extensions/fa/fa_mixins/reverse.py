@@ -1,15 +1,18 @@
 """Mirror image of a language (item 36)."""
 from __future__ import annotations
 
-from typing import Dict, Set
+from typing import TYPE_CHECKING, Dict, Set
 
 from ...utils import EPSILON, State, Symbol, fresh_state, make_nfa
+
+if TYPE_CHECKING:
+    from ..nfa import ExtendedNFA
 
 
 class ReverseMixin:
     """``reverse``."""
 
-    def reverse(self):
+    def reverse(self) -> ExtendedNFA:
         """Return an NFA recognising the mirror language ``{w^R : w ∈ L}``.
 
         Every edge is flipped, the old initial state becomes the only final state

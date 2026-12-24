@@ -108,8 +108,8 @@ class EquationSystem:
         coeff = {v: dict(c) for v, c in self._coeff.items()}
         const = dict(self._const)
         remaining = set(self.variables)
-        steps: List[str] = ["Initial system:"] + ["  " + self._format(v, coeff, const)
-                                                    for v in sorted_states(self.variables)]
+        steps: List[str] = ["Initial system:"]
+        steps.extend("  " + self._format(v, coeff, const) for v in sorted_states(self.variables))
         for q in others + [self.initial]:
             loop = coeff[q].pop(q, EMPTY)
             head = star(loop) if loop != EMPTY else EPS

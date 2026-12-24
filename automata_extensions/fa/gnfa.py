@@ -55,7 +55,7 @@ class ExtendedGNFA(ExtendedFA, GNFA):
         keep = self.useful_states() | {self.initial_state, self.final_state}
         return self._restrict(keep)
 
-    def to_regex(self):
+    def to_regex(self) -> str | None:
         """Library conversion (state elimination), kept untouched.
 
         Complexity

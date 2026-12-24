@@ -1,9 +1,12 @@
 """Rational operations built directly with ε-edges (items 42, 45, 46) and shuffle."""
 from __future__ import annotations
 
-from typing import Dict, Set, Tuple
+from typing import TYPE_CHECKING, Dict, Set, Tuple
 
 from ...utils import (EPSILON, State, Symbol, ensure_extended, make_nfa, nfa_from_edges)
+
+if TYPE_CHECKING:
+    from ..nfa import ExtendedNFA
 
 
 def _tagged(fa, tag):
@@ -16,7 +19,7 @@ def _tagged(fa, tag):
 class LanguageOperationsMixin:
     """Union, concatenation, star and shuffle returning an NFA (never touching ``self``)."""
 
-    def union(self, other, **_ignored):
+    def union(self, other, **_ignored) -> ExtendedNFA:
         """Return an NFA for ``L(self) ∪ L(other)``: a new initial state with two ε-edges.
 
         Complexity
@@ -31,7 +34,7 @@ class LanguageOperationsMixin:
         return nfa_from_edges(s1 | s2 | {start}, set(self.input_symbols) | set(other.input_symbols),
                               edges, start, f1 | f2)
 
-    def concatenation(self, other):
+    def concatenation(self, other) -> ExtendedNFA:
         """Return an NFA for ``L(self)·L(other)``: ε-edges from the finals of ``self``.
 
         Complexity
@@ -45,7 +48,7 @@ class LanguageOperationsMixin:
         return nfa_from_edges(s1 | s2, set(self.input_symbols) | set(other.input_symbols),
                               edges, i1, f2)
 
-    def kleene_star(self):
+    def kleene_star(self) -> ExtendedNFA:
         """Return an NFA for ``L*``: a new initial and final state looping through ``self``.
 
         Complexity
@@ -57,7 +60,7 @@ class LanguageOperationsMixin:
         edges = e + [(start, EPSILON, i)] + [(q, EPSILON, start) for q in f]
         return nfa_from_edges(s | {start}, self.input_symbols, edges, start, {start})
 
-    def shuffle(self, other):
+    def shuffle(self, other) -> ExtendedNFA:
         """Return an NFA for the shuffle (interleaving) of the two languages.
 
         Product construction on the ε-free automata: a letter is read either by the

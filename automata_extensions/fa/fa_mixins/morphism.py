@@ -1,9 +1,13 @@
 """Automaton morphisms, projections and quotients (item 61), plus renaming."""
 from __future__ import annotations
 
-from typing import Mapping, Optional
+from typing import TYPE_CHECKING, Mapping, Optional
 
 from ...utils import (EPSILON, State, Symbol, nfa_from_edges, sorted_states)
+
+if TYPE_CHECKING:
+    from ..dfa import ExtendedDFA
+    from ..nfa import ExtendedNFA
 
 
 class MorphismMixin:
@@ -38,7 +42,7 @@ class MorphismMixin:
                 return False
         return True
 
-    def quotient_by(self, state_map: Mapping[State, State]):
+    def quotient_by(self, state_map: Mapping[State, State]) -> ExtendedNFA:
         """Merge states following ``state_map`` and return the resulting NFA.
 
         The merge need not be a congruence (that is why the result is an NFA).
@@ -53,7 +57,7 @@ class MorphismMixin:
         return nfa_from_edges(set(state_map.values()), self.input_symbols, edges,
                               state_map[self._initial()], {state_map[f] for f in self._finals()})
 
-    def project(self, symbol_map: Mapping[Symbol, Optional[Symbol]]):
+    def project(self, symbol_map: Mapping[Symbol, Optional[Symbol]]) -> ExtendedNFA:
         """Relabel the letters with ``symbol_map`` (``None`` erases a letter) → NFA.
 
         Letters absent from the map are kept.  Erased letters become ε-edges.
@@ -72,7 +76,7 @@ class MorphismMixin:
         alphabet = {image(a) for a in self.input_symbols} - {EPSILON}
         return nfa_from_edges(self.states, alphabet, edges, self._initial(), self._finals())
 
-    def relabel(self, mapping: Mapping[State, State]):
+    def relabel(self, mapping: Mapping[State, State]) -> ExtendedDFA | ExtendedNFA:
         """Rename the states with an injective ``mapping`` (same family as ``self``).
 
         Complexity
@@ -85,7 +89,7 @@ class MorphismMixin:
         return self._build_like(set(mapping.values()), edges, mapping[self._initial()],
                                 {mapping[f] for f in self._finals()})
 
-    def renamed(self, prefix: str = "q"):
+    def renamed(self, prefix: str = "q") -> ExtendedDFA | ExtendedNFA:
         """Return an isomorphic automaton whose states are ``q0, q1, ...`` in BFS order.
 
         Complexity
@@ -93,5 +97,5 @@ class MorphismMixin:
         O(|Q| + |E|).
         """
         order = self.bfs()
-        order += [q for q in sorted_states(self.states) if q not in set(order)]
+        order.extend(sorted_states(self.states.difference(order)))
         return self.relabel({q: "%s%d" % (prefix, i) for i, q in enumerate(order)})

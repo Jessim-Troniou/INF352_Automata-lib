@@ -2,9 +2,12 @@
 from __future__ import annotations
 
 from collections import deque
-from typing import Dict, FrozenSet
+from typing import TYPE_CHECKING, Dict, FrozenSet
 
 from ...utils import State, make_dfa, state_key
+
+if TYPE_CHECKING:
+    from ..dfa import ExtendedDFA
 
 
 class ResidualMixin:
@@ -32,7 +35,7 @@ class ResidualMixin:
         dfa = make_dfa(names.values(), m.input_symbols, table, "q0", finals)
         return dfa, words
 
-    def residual_automaton(self):
+    def residual_automaton(self) -> ExtendedDFA:
         """Return the automaton whose states are the distinct left quotients ``u⁻¹L``.
 
         State ``qi`` stands for the residual of the i-th word found in

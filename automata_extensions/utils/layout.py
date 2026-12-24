@@ -102,9 +102,9 @@ def render_svg(fa) -> str:
         x2, y2 = pos[q]
         if p == q:
             out.append('<path class="edge" d="M %.1f %.1f C %.1f %.1f %.1f %.1f %.1f %.1f" '
-                       'marker-end="url(#arrow)"/>' % (x1 - 11, y1 - RADIUS + 2, x1 - 32,
-                                                      y1 - 66, x1 + 32, y1 - 66,
-                                                      x1 + 11, y1 - RADIUS - 1))
+                       'marker-end="url(#arrow)"/>'
+                       % (x1 - 11, y1 - RADIUS + 2, x1 - 32, y1 - 66,
+                          x1 + 32, y1 - 66, x1 + 11, y1 - RADIUS - 1))
             out.append('<text class="lbl" x="%.1f" y="%.1f">%s</text>' % (x1, y1 - 62, text))
             continue
         dx_, dy_ = x2 - x1, y2 - y1

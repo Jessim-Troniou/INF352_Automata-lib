@@ -167,3 +167,11 @@ def test_whitespace_after_escaped_backslash():
     assert parse_regex(r"a \\ b").accepts("a\\b")
     assert not parse_regex(r"a \ b").accepts("ab")
     assert parse_regex(r"a \ b").accepts("a b")
+
+
+def test_derivative_constructions_require_the_full_alphabet():
+    r = parse_regex("a|b")
+    for build in (r.all_derivatives, r.to_dfa, r.to_nfa):
+        with pytest.raises(ValueError):
+            build(input_symbols={"a"})
+    assert r.to_dfa(input_symbols=iter("abc")).accepts("b")

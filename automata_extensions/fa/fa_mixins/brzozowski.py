@@ -2,9 +2,12 @@
 from __future__ import annotations
 
 from collections import deque
-from typing import Dict, Set
+from typing import TYPE_CHECKING, Dict, Set
 
 from ...utils import EPSILON, State, Symbol, make_dfa, state_key
+
+if TYPE_CHECKING:
+    from ..dfa import ExtendedDFA
 
 
 def reverse_determinize(fa):
@@ -57,7 +60,7 @@ def reverse_determinize(fa):
 class BrzozowskiMixin:
     """``brzozowski_minimize``."""
 
-    def brzozowski_minimize(self):
+    def brzozowski_minimize(self) -> ExtendedDFA:
         """Return the minimal complete DFA via ``det(rev(det(rev(A))))``.
 
         Reversing then determinising yields an accessible DFA for the mirror

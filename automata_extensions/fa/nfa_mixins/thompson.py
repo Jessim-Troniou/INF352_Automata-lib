@@ -1,11 +1,14 @@
 """Thompson's construction: regular expression → ε-NFA (item 51)."""
 from __future__ import annotations
 
-from typing import Iterable, List, Optional, Tuple, Union
+from typing import TYPE_CHECKING, Iterable, List, Optional, Tuple, Union
 
 from ...regex.ast import (Concat, Empty, Epsilon, Regex, Star, Symbol, Union as UnionNode)
 from ...regex.parser import parse_regex
 from ...utils import EPSILON, nfa_from_edges
+
+if TYPE_CHECKING:
+    from ..nfa import ExtendedNFA
 
 
 def thompson(regex: Regex, edges: List[Tuple[str, str, str]],
@@ -57,7 +60,9 @@ class ThompsonMixin:
     """``from_regex`` as a class method (replaces the library construction)."""
 
     @classmethod
-    def from_regex(cls, regex: Union[str, Regex], input_symbols: Optional[Iterable[str]] = None):
+    def from_regex(
+        cls, regex: Union[str, Regex], input_symbols: Optional[Iterable[str]] = None,
+    ) -> ExtendedNFA:
         """Return the ε-NFA of Thompson's construction for ``regex``.
 
         Each operator adds at most two states and four ε-edges, so the automaton has
@@ -73,10 +78,7 @@ class ThompsonMixin:
         K. Thompson, *Regular expression search algorithm*, 1968.
         """
         node = parse_regex(regex) if isinstance(regex, str) else regex
-        alphabet = set(node.symbols()) if input_symbols is None else set(input_symbols)
-        if not node.symbols() <= alphabet:
-            raise ValueError("letters %s of the regex are not in the alphabet"
-                             % sorted(node.symbols() - alphabet))
+        alphabet = node._alphabet(input_symbols)
         edges: List[Tuple[str, str, str]] = []
         counter = [0]
         start, end = thompson(node, edges, counter)

@@ -2,9 +2,12 @@
 from __future__ import annotations
 
 from collections import deque
-from typing import Dict, FrozenSet, Iterable, Tuple
+from typing import TYPE_CHECKING, Dict, FrozenSet, Iterable, Tuple
 
 from ...utils import State
+
+if TYPE_CHECKING:
+    from ..base import ExtendedFA
 
 
 def explore(starts: Iterable[State], adjacency: Dict[State, Tuple[State, ...]]) -> FrozenSet[State]:
@@ -100,7 +103,7 @@ class AccessibilityMixin:
         """
         return self.useful_states() == frozenset(self.states)
 
-    def trim(self):
+    def trim(self) -> ExtendedFA:
         """Return the automaton restricted to its useful states (new object).
 
         When the language is empty no state is useful; by convention the initial

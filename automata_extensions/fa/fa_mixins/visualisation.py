@@ -11,10 +11,13 @@ import json
 import os
 import shutil
 import subprocess
-from typing import Optional, Union
+from typing import TYPE_CHECKING, Optional, Union
 
 from ...utils import sorted_states, state_label
 from ...utils.layout import grouped_edges, layered_layout, render_svg
+
+if TYPE_CHECKING:
+    import graphviz
 
 
 def _dot_executable() -> Optional[str]:
@@ -58,7 +61,7 @@ class VisualisationMixin:
         lines.append("}")
         return "\n".join(lines)
 
-    def graph(self):
+    def graph(self) -> graphviz.Source:
         """Return a ``graphviz.Source`` (needs the optional ``graphviz`` Python package).
 
         Complexity

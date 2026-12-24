@@ -6,9 +6,12 @@ Items 24, 25 and 38 of the project.  Both automata must use the *same alphabet*
 from __future__ import annotations
 
 from collections import deque
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 from ...utils import ensure_extended, state_key
+
+if TYPE_CHECKING:
+    from ..dfa import ExtendedDFA
 
 
 def require_same_alphabet(a, b) -> None:
@@ -26,7 +29,7 @@ def require_same_alphabet(a, b) -> None:
 class RelationsMixin:
     """Language-level predicates."""
 
-    def complement(self, retain_names: bool = False, minify: bool = False):
+    def complement(self, retain_names: bool = False, minify: bool = False) -> ExtendedDFA:
         """Return the DFA of the complement (over the automaton's alphabet).
 
         For an NFA the automaton is determinised first.

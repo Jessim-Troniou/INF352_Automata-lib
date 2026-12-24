@@ -8,11 +8,14 @@ grammars equivalent to finite automata (project item 55).
 from __future__ import annotations
 
 from collections import defaultdict
-from typing import (Dict, FrozenSet, Iterable, List, Optional, Sequence, Tuple,
+from typing import (TYPE_CHECKING, Dict, FrozenSet, Iterable, List, Optional, Sequence, Tuple,
                     Union)
 
 from ..utils import EPSILON, fresh_state, make_nfa
 from .parse_tree import ParseTree, Rule
+
+if TYPE_CHECKING:
+    from ..fa.nfa import ExtendedNFA
 
 Word = Union[str, Sequence[str]]
 _EPS_NAMES = {"ε", "eps", "epsilon", "λ", "lambda", "ϵ", "''", '""'}
@@ -156,7 +159,7 @@ class Grammar:
                        [Rule(r.lhs, tuple(reversed(r.rhs))) for r in self.rules], self.start)
 
     # ------------------------------------------------------------ conversions
-    def to_nfa(self):
+    def to_nfa(self) -> ExtendedNFA:
         """Convert a regular grammar into an :class:`ExtendedNFA`.
 
         Non-terminals become states, ``A -> aB`` an edge ``A -a-> B``,

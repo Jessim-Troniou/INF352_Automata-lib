@@ -48,7 +48,7 @@ class GraphMixin:
 
         Complexity
         ----------
-        O(|Q| + |E| log |E|).
+        O(|Q| log |Q| + |E| log |E|) including state and edge ordering.
         """
         succ: Dict[State, Set[State]] = {q: set() for q in self.states}
         for p, _label, q in self._edges():

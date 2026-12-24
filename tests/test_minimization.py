@@ -61,7 +61,7 @@ def test_is_minimal_requires_complete(messy):
     assert not messy.is_minimal()
 
 
-def test_brzozowski_matches_hopcroft(d, messy):
+def test_brzozowski_matches_table_filling(d, messy):
     for dfa in (d, messy):
         b, h = dfa.brzozowski_minimize(), dfa.minimize()
         assert len(b.states) == len(h.states)

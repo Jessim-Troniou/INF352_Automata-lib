@@ -1,7 +1,12 @@
 """Prefix-closed languages (items 27, 28)."""
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from ...utils import make_dfa
+
+if TYPE_CHECKING:
+    from ..dfa import ExtendedDFA
 
 
 class PrefixMixin:
@@ -19,7 +24,7 @@ class PrefixMixin:
         """
         return self.useful_states() <= frozenset(self.final_states)
 
-    def prefix_closed_sublanguage(self):
+    def prefix_closed_sublanguage(self) -> ExtendedDFA:
         """Return the DFA of the largest prefix-closed sublanguage.
 
         ``{w : every prefix of w is in L}``: keep only the final states and the

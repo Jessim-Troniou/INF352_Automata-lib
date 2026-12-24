@@ -68,7 +68,8 @@ print(tree.sequence())
 print(tree)
 g = Grammar.from_string("S -> aSb | ε")
 print("a^n b^n parse:", g.parse("aabb").to_bracket())
-print("NFA from 'S -> aS | b' accepts aab:", ExtendedNFA.from_grammar_string("S -> aS | b").accepts("aab"))
+print("NFA from 'S -> aS | b' accepts aab:",
+      ExtendedNFA.from_grammar_string("S -> aS | b").accepts("aab"))
 
 title("Drawings")
 print(d.dot().splitlines()[0], "...", len(d.tikz().splitlines()), "lines of TikZ")

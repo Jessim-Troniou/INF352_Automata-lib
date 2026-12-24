@@ -19,7 +19,11 @@ from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass
-from typing import Dict, FrozenSet, Iterable, Optional, Sequence, Tuple
+from typing import TYPE_CHECKING, Dict, FrozenSet, Iterable, Optional, Sequence, Tuple
+
+if TYPE_CHECKING:
+    from ..fa.dfa import ExtendedDFA
+    from ..fa.nfa import ExtendedNFA
 
 _SPECIAL = set("|*+?()∅\\")
 
@@ -139,6 +143,16 @@ class Regex:
         """
         return _rebuild(self)
 
+    def _alphabet(self, input_symbols: Optional[Iterable[str]]) -> FrozenSet[str]:
+        """Validate a supplied alphabet before constructing any automaton."""
+        letters = self.symbols()
+        if input_symbols is None:
+            return letters
+        alphabet = frozenset(input_symbols)
+        if missing := letters - alphabet:
+            raise ValueError("letters %s of the regex are not in the alphabet" % sorted(missing))
+        return alphabet
+
     def all_derivatives(self, input_symbols: Optional[Iterable[str]] = None) -> FrozenSet["Regex"]:
         """Return every distinct derivative ``w⁻¹ L`` (this set is finite).
 
@@ -146,7 +160,7 @@ class Regex:
         ----------
         O(#derivatives · |Σ| · cost of one derivative).
         """
-        alphabet = sorted(self.symbols() if input_symbols is None else input_symbols)
+        alphabet = sorted(self._alphabet(input_symbols))
         start = self.simplify()
         seen = {start}
         queue = deque([start])
@@ -159,7 +173,7 @@ class Regex:
                     queue.append(d)
         return frozenset(seen)
 
-    def to_dfa(self, input_symbols: Optional[Iterable[str]] = None):
+    def to_dfa(self, input_symbols: Optional[Iterable[str]] = None) -> ExtendedDFA:
         """Build the complete DFA of the *derivatives* (Brzozowski's construction).
 
         The states are the regexes ``w⁻¹ L`` (named by their textual form), the
@@ -171,7 +185,7 @@ class Regex:
         """
         from ..utils import make_dfa
 
-        alphabet = frozenset(self.symbols() if input_symbols is None else input_symbols)
+        alphabet = self._alphabet(input_symbols)
         start = self.simplify()
         names: Dict[Regex, str] = {start: str(start)}
         queue = deque([start])
@@ -189,7 +203,7 @@ class Regex:
         finals = {name for r, name in names.items() if r.nullable()}
         return make_dfa(names.values(), alphabet, table, names[start], finals)
 
-    def to_nfa(self, input_symbols: Optional[Iterable[str]] = None):
+    def to_nfa(self, input_symbols: Optional[Iterable[str]] = None) -> ExtendedNFA:
         """Build the epsilon-NFA of Thompson's construction.
 
         Complexity
@@ -211,15 +225,19 @@ class Empty(Regex):
     """The empty language ``∅``."""
 
     def nullable(self) -> bool:
+        """The empty language contains no word."""
         return False
 
     def derivative(self, symbol: str) -> Regex:
+        """No prefix of any word can be read."""
         return EMPTY
 
     def symbols(self) -> FrozenSet[str]:
+        """The empty language uses no letters."""
         return frozenset()
 
     def size(self) -> int:
+        """Count the empty-language leaf."""
         return 1
 
     def _prec(self) -> int:
@@ -234,15 +252,19 @@ class Epsilon(Regex):
     """The language ``{ε}`` containing only the empty word."""
 
     def nullable(self) -> bool:
+        """This language consists solely of the empty word."""
         return True
 
     def derivative(self, symbol: str) -> Regex:
+        """Reading any letter leaves the empty language."""
         return EMPTY
 
     def symbols(self) -> FrozenSet[str]:
+        """The empty word uses no letters."""
         return frozenset()
 
     def size(self) -> int:
+        """Count the empty-word leaf."""
         return 1
 
     def _prec(self) -> int:
@@ -259,15 +281,19 @@ class Symbol(Regex):
     char: str
 
     def nullable(self) -> bool:
+        """A letter consumes exactly one symbol."""
         return False
 
     def derivative(self, symbol: str) -> Regex:
+        """Return ε on a match and the empty language otherwise."""
         return EPS if symbol == self.char else EMPTY
 
     def symbols(self) -> FrozenSet[str]:
+        """Return the singleton alphabet of this leaf."""
         return frozenset([self.char])
 
     def size(self) -> int:
+        """Count the letter leaf."""
         return 1
 
     def _prec(self) -> int:
@@ -286,15 +312,19 @@ class Union(Regex):
     parts: Tuple[Regex, ...]
 
     def nullable(self) -> bool:
+        """Check whether at least one alternative accepts ε."""
         return any(p.nullable() for p in self.parts)
 
     def derivative(self, symbol: str) -> Regex:
+        """Differentiate each alternative and take their union."""
         return union(*(p.derivative(symbol) for p in self.parts))
 
     def symbols(self) -> FrozenSet[str]:
+        """Combine the alphabets of the alternatives."""
         return frozenset().union(*(p.symbols() for p in self.parts))
 
     def size(self) -> int:
+        """Count the union node and its alternatives."""
         return 1 + sum(p.size() for p in self.parts)
 
     def _has_epsilon(self) -> bool:
@@ -317,9 +347,11 @@ class Concat(Regex):
     parts: Tuple[Regex, ...]
 
     def nullable(self) -> bool:
+        """Check whether all factors accept ε."""
         return all(p.nullable() for p in self.parts)
 
     def derivative(self, symbol: str) -> Regex:
+        """Apply the product rule, continuing past nullable factors."""
         first, rest = self.parts[0], concat(*self.parts[1:])
         result = concat(first.derivative(symbol), rest)
         if first.nullable():
@@ -327,9 +359,11 @@ class Concat(Regex):
         return result
 
     def symbols(self) -> FrozenSet[str]:
+        """Combine the alphabets of the factors."""
         return frozenset().union(*(p.symbols() for p in self.parts))
 
     def size(self) -> int:
+        """Count the concatenation node and its factors."""
         return 1 + sum(p.size() for p in self.parts)
 
     def _prec(self) -> int:
@@ -346,15 +380,19 @@ class Star(Regex):
     inner: Regex
 
     def nullable(self) -> bool:
+        """Zero repetitions always accept ε."""
         return True
 
     def derivative(self, symbol: str) -> Regex:
+        """Append the star to the derivative of its operand."""
         return concat(self.inner.derivative(symbol), self)
 
     def symbols(self) -> FrozenSet[str]:
+        """Return the alphabet of the repeated expression."""
         return self.inner.symbols()
 
     def size(self) -> int:
+        """Count the star node and its operand."""
         return 1 + self.inner.size()
 
     def _prec(self) -> int:
