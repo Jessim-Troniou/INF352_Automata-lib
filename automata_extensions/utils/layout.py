@@ -72,24 +72,32 @@ def render_svg(fa) -> str:
     ----------
     O(|Q| + |E|).
     """
-    pos, width, height, col = layered_layout(fa)
+    pos, width, height, col = layered_layout(fa, dx=186, dy=122)
     order = sorted_states(fa.states)
     index = {q: i for i, q in enumerate(order)}
     finals = fa._finals()
     groups = grouped_edges(fa)
     jumps = [abs(col[q] - col[p]) for (p, q) in groups if p != q]
-    top, bottom = 40, 24 * max(jumps or [0])          # room for loops and curved edges
+    # Route loops on the last column outwards, clear of vertical transitions.
+    last = max(col.values())
+    side_loops = {q for p, q in groups if p == q and col[q] == last}
+    if side_loops:
+        width += max(42, 16 + 6 * max(len(",".join(groups[q, q])) for q in side_loops))
+    top = 20 if any(p == q and q not in side_loops for p, q in groups) else 0
+    bottom = 18 * max(0, max(jumps or [0]) - 1)
     total = height + top + bottom
     out = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" '
-        'font-family="Helvetica, Arial, sans-serif" font-size="15">'
+        'font-family="Helvetica, Arial, sans-serif" font-size="17">'
         % (width, total, width, total),
-        "<style>.state circle{fill:#fff;stroke:#333;stroke-width:1.5}"
-        ".state.active circle{fill:#ffd54f}.edge{fill:none;stroke:#333;stroke-width:1.3}"
-        ".lbl{fill:#222;text-anchor:middle}</style>",
+        "<style>.state circle{fill:#fff;stroke:#19364b;stroke-width:1.5}"
+        ".state.active circle{fill:#ffda69;stroke:#825100;stroke-width:2.5}"
+        ".state .lbl{stroke:none;font-weight:bold}.edge{fill:none;stroke:#19364b;stroke-width:1.65}"
+        ".lbl{fill:#122e49;text-anchor:middle;paint-order:stroke;"
+        "stroke:white;stroke-width:4px}</style>",
         '<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" '
         'markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" '
-        'fill="#333"/></marker></defs>',
+        'fill="#19364b"/></marker></defs>',
     ]
     out.append('<g transform="translate(0,%d)">' % top)
     x0, y0 = pos[fa._initial()]
@@ -100,6 +108,12 @@ def render_svg(fa) -> str:
         text = html.escape(",".join(labels))
         x1, y1 = pos[p]
         x2, y2 = pos[q]
+        if p == q and q in side_loops:
+            out.append(f'<path class="edge" d="M {x1+19} {y1-12} '
+                       f'C {x1+74} {y1-46} {x1+74} {y1+46} {x1+20} {y1+12}" '
+                       'marker-end="url(#arrow)"/>')
+            out.append(f'<text class="lbl" x="{x1+62}" y="{y1-33}">{text}</text>')
+            continue
         if p == q:
             out.append('<path class="edge" d="M %.1f %.1f C %.1f %.1f %.1f %.1f %.1f %.1f" '
                        'marker-end="url(#arrow)"/>'
@@ -117,16 +131,16 @@ def render_svg(fa) -> str:
         if (q, p) in groups or jump < 0 or jump >= 2:
             # opposite edges bulge on their own side; backward / long edges go round the nodes
             side = 1 if (q, p) in groups else -1
-            depth = 34 if (q, p) in groups else 30 + 22 * abs(jump)
+            depth = 46 if (q, p) in groups else 30 + 22 * abs(jump)
             cx, cy = (x1 + x2) / 2 + side * nx * depth, (y1 + y2) / 2 + side * ny * depth
             out.append('<path class="edge" d="M %.1f %.1f Q %.1f %.1f %.1f %.1f" '
                        'marker-end="url(#arrow)"/>' % (sx, sy, cx, cy, ex, ey))
-            lx = (x1 + x2) / 2 + side * nx * depth * 0.55
-            ly = (y1 + y2) / 2 + side * ny * depth * 0.55
+            lx = (x1 + x2) / 2 + side * nx * (depth / 2 + 15)
+            ly = (y1 + y2) / 2 + side * ny * (depth / 2 + 15)
         else:
             out.append('<line class="edge" x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" '
                        'marker-end="url(#arrow)"/>' % (sx, sy, ex, ey))
-            lx, ly = (x1 + x2) / 2 + nx * 11, (y1 + y2) / 2 + ny * 11
+            lx, ly = (x1 + x2) / 2 + nx * 17, (y1 + y2) / 2 + ny * 17
         out.append('<text class="lbl" x="%.1f" y="%.1f">%s</text>' % (lx, ly + 4, text))
     for q in order:
         x, y = pos[q]

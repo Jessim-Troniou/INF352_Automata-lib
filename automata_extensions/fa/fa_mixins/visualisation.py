@@ -212,42 +212,73 @@ class VisualisationMixin:
 
 
 _ANIMATION = """<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Automaton animation</title>
-<style>body{font-family:Helvetica,Arial,sans-serif;margin:24px}
-#word span{display:inline-block;min-width:1.2em;padding:2px 4px;margin:1px;border:1px solid #bbb;
-border-radius:4px;text-align:center}#word span.done{background:#c8e6c9}
-#word span.next{background:#ffe082}button{font-size:16px;margin:8px 4px 8px 0;padding:4px 12px}
-#verdict{font-weight:bold;margin-top:8px}</style></head><body>
-<div id="word"></div>__SVG__
-<div><button id="prev">◀ Back</button><button id="play">▶ Play</button>
-<button id="next">Next ▶</button><button id="reset">⟲ Reset</button></div>
-<div id="verdict"></div>
+<html lang="fr"><head><meta charset="utf-8"><title>Lecture pas à pas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#122e49;font:16px system-ui,sans-serif}
+main{max-width:680px;background:white;border:1px solid #c4d6dc;border-radius:12px;
+margin:4px auto;overflow:hidden;text-align:center}
+header,footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
+gap:8px;padding:12px 18px;background:#f0f6f7}
+header{font-weight:600}
+#word{display:flex;gap:6px;flex-wrap:wrap}
+#word span{min-width:36px;padding:6px 9px;border-radius:6px;background:white;
+border:1px solid #b2c7ce;font:bold 20px monospace}
+#word span.done{background:#09695f;color:white;border-color:#09695f}
+#word span.next{background:#ffda69;border-color:#825100}
+svg{display:block;margin:auto;max-width:100%;height:auto}
+#controls{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+button{color:#19364b;background:white;font:600 15px system-ui;border:1px solid #9bb9c2;
+border-radius:6px;padding:8px 11px;cursor:pointer}
+button:hover{background:#e2f5ee}
+button:disabled{opacity:.5;cursor:default}
+#next{background:#09695f;color:white;border-color:#09695f}
+#next:hover{background:#084e48}
+#verdict{font-weight:700;color:#09695f}
+#verdict.rejected{color:#a12722}
+@media(max-width:600px){footer{justify-content:center}}
+</style></head><body>
+<main><header><div id="word"></div><div id="progress"></div></header>
+__SVG__
+<footer><div id="controls" lang="en">
+<button id="prev">◀︎ Back</button><button id="play">▶︎ Play</button>
+<button id="next">Next ▶︎</button><button id="reset">⟲ Reset</button></div>
+<div id="verdict" role="status"></div></footer></main>
 <script>
 const data = __DATA__;
 let i = 0, timer = null;
 const wordBox = document.getElementById('word');
 data.word.forEach((a, k) => { const s = document.createElement('span'); s.textContent = a || 'ε';
   wordBox.appendChild(s); });
-if (!data.word.length) wordBox.textContent = '(empty word)';
+if (!data.word.length) wordBox.textContent = 'ε (mot vide)';
 function show() {
   document.querySelectorAll('.state').forEach(g => g.classList.remove('active'));
   (data.steps[i] || []).forEach(k => document.getElementById('st' + k).classList.add('active'));
   [...wordBox.children].forEach((s, k) => {
     s.className = k < i ? 'done' : (k === i ? 'next' : ''); });
   const last = i >= data.steps.length - 1;
-  document.getElementById('verdict').textContent = last
+  document.getElementById('progress').textContent = 'Lecture ' + i + ' / ' + data.word.length;
+  document.getElementById('prev').disabled = i === 0;
+  document.getElementById('next').disabled = last;
+  document.getElementById('play').disabled = data.steps.length < 2;
+  const verdict = document.getElementById('verdict');
+  verdict.classList.toggle('rejected', last && !data.accepted);
+  verdict.textContent = last
     ? (data.accepted ? 'Word accepted ✔'
        : 'Word rejected ✘' + (data.error ? ' (' + data.error + ')' : ''))
-    : 'Step ' + i + ' / ' + (data.steps.length - 1);
+    : (i === 0 ? 'Départ' : 'Symbole lu · ' + data.word[i - 1]);
+  if (last) stop();
 }
 function next() { if (i < data.steps.length - 1) { i++; show(); } else stop(); }
 function stop() { if (timer) { clearInterval(timer); timer = null;
-  document.getElementById('play').textContent = '▶ Play'; } }
+  document.getElementById('play').textContent = '▶︎ Play'; } }
 document.getElementById('next').onclick = () => { stop(); next(); };
 document.getElementById('prev').onclick = () => { stop(); if (i > 0) { i--; show(); } };
 document.getElementById('reset').onclick = () => { stop(); i = 0; show(); };
 document.getElementById('play').onclick = () => { if (timer) { stop(); return; }
-  document.getElementById('play').textContent = '⏸ Pause'; timer = setInterval(next, 900); };
+  if (i === data.steps.length - 1) { i = 0; show(); }
+  document.getElementById('play').textContent = '⏸︎ Pause'; timer = setInterval(next, 900); };
 show();
 </script></body></html>
 """

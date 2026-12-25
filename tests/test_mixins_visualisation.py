@@ -128,3 +128,17 @@ def test_generated_latex_really_compiles(which, tmp_path):
 
 def test_tikz_uses_the_arrows_meta_tip(d):
     assert "stealth'" not in d.tikz() and "Stealth" in d.tikz()
+
+
+def test_terminal_loop_clears_the_vertical_edge():
+    """The loop label on C stays to the right of the incoming B to C edge."""
+    from automata_extensions import ExtendedDFA
+
+    mini = ExtendedDFA(states=set("ABC"), input_symbols=set("01"), initial_state="A",
+                       final_states={"A"}, transitions={
+                           "A": {"0": "C", "1": "B"}, "B": {"0": "A", "1": "C"},
+                           "C": {"0": "C", "1": "C"}})
+    svg = ET.fromstring(mini.svg(engine="builtin"))
+    labels = {node.text: float(node.attrib["x"]) for node in svg.findall(".//{*}text")}
+    assert labels["C"] == labels["B"]
+    assert labels["C"] + 40 < labels["0,1"] < float(svg.attrib["width"]) - 15

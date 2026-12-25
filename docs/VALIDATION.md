@@ -14,14 +14,15 @@ python -m pytest -q -rs
 python -m pytest -q tests/test_dfa_algorithms.py::test_complement_forgetting_completion_would_be_wrong
 ```
 
-**Résultats de la validation sous Linux** — 959 cas réussis, aucun échec et
+**Résultats de la validation sous Linux** — 960 cas réussis, aucun échec et
 aucun test ignoré sur chacune des versions Python 3.10.22 et 3.12.14 avec
 automata-lib 9.2.0. Graphviz et pdflatex étaient présents. Sans ces outils,
 vérifier les tests ignorés au point 41.
 
 La suite inclut les 939 cas précédents, les 12 cas de
-[test_delegation.py](../tests/test_delegation.py), le doctest de la figure 3.1a et
-les 7 cas de [test_token_words.py](../tests/test_token_words.py).
+[test_delegation.py](../tests/test_delegation.py), le doctest de la figure 3.1a,
+les 7 cas de [test_token_words.py](../tests/test_token_words.py) et un contrôle du placement
+de la boucle en cellule 38.
 La commande par défaut collecte les tests du dossier tests et les
 exemples de docstrings du paquet.
 

@@ -1,62 +1,95 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Automaton animation</title>
-<style>body{font-family:Helvetica,Arial,sans-serif;margin:24px}
-#word span{display:inline-block;min-width:1.2em;padding:2px 4px;margin:1px;border:1px solid #bbb;
-border-radius:4px;text-align:center}#word span.done{background:#c8e6c9}
-#word span.next{background:#ffe082}button{font-size:16px;margin:8px 4px 8px 0;padding:4px 12px}
-#verdict{font-weight:bold;margin-top:8px}</style></head><body>
-<div id="word"></div><svg xmlns="http://www.w3.org/2000/svg" width="400" height="170" viewBox="0 0 400 170" font-family="Helvetica, Arial, sans-serif" font-size="15">
-<style>.state circle{fill:#fff;stroke:#333;stroke-width:1.5}.state.active circle{fill:#ffd54f}.edge{fill:none;stroke:#333;stroke-width:1.3}.lbl{fill:#222;text-anchor:middle}</style>
-<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<html lang="fr"><head><meta charset="utf-8"><title>Lecture pas à pas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#122e49;font:16px system-ui,sans-serif}
+main{max-width:680px;background:white;border:1px solid #c4d6dc;border-radius:12px;
+margin:4px auto;overflow:hidden;text-align:center}
+header,footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
+gap:8px;padding:12px 18px;background:#f0f6f7}
+header{font-weight:600}
+#word{display:flex;gap:6px;flex-wrap:wrap}
+#word span{min-width:36px;padding:6px 9px;border-radius:6px;background:white;
+border:1px solid #b2c7ce;font:bold 20px monospace}
+#word span.done{background:#09695f;color:white;border-color:#09695f}
+#word span.next{background:#ffda69;border-color:#825100}
+svg{display:block;margin:auto;max-width:100%;height:auto}
+#controls{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+button{color:#19364b;background:white;font:600 15px system-ui;border:1px solid #9bb9c2;
+border-radius:6px;padding:8px 11px;cursor:pointer}
+button:hover{background:#e2f5ee}
+button:disabled{opacity:.5;cursor:default}
+#next{background:#09695f;color:white;border-color:#09695f}
+#next:hover{background:#084e48}
+#verdict{font-weight:700;color:#09695f}
+#verdict.rejected{color:#a12722}
+@media(max-width:600px){footer{justify-content:center}}
+</style></head><body>
+<main><header><div id="word"></div><div id="progress"></div></header>
+<svg xmlns="http://www.w3.org/2000/svg" width="554" height="208" viewBox="0 0 554 208" font-family="Helvetica, Arial, sans-serif" font-size="17">
+<style>.state circle{fill:#fff;stroke:#19364b;stroke-width:1.5}.state.active circle{fill:#ffda69;stroke:#825100;stroke-width:2.5}.state .lbl{stroke:none;font-weight:bold}.edge{fill:none;stroke:#19364b;stroke-width:1.65}.lbl{fill:#122e49;text-anchor:middle;paint-order:stroke;stroke:white;stroke-width:4px}</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#19364b"/></marker></defs>
+<g transform="translate(0,20)">
 <line class="edge" x1="10.0" y1="70.0" x2="47.0" y2="70.0" marker-end="url(#arrow)"/>
-<line class="edge" x1="92.0" y1="70.0" x2="176.0" y2="70.0" marker-end="url(#arrow)"/>
-<text class="lbl" x="135.0" y="85.0">a</text>
+<line class="edge" x1="92.0" y1="70.0" x2="232.0" y2="70.0" marker-end="url(#arrow)"/>
+<text class="lbl" x="163.0" y="91.0">a</text>
 <path class="edge" d="M 59.0 50.0 C 38.0 4.0 102.0 4.0 81.0 47.0" marker-end="url(#arrow)"/>
 <text class="lbl" x="70.0" y="8.0">b</text>
-<line class="edge" x1="222.0" y1="70.0" x2="306.0" y2="70.0" marker-end="url(#arrow)"/>
-<text class="lbl" x="265.0" y="85.0">a</text>
-<path class="edge" d="M 189.0 50.0 C 168.0 4.0 232.0 4.0 211.0 47.0" marker-end="url(#arrow)"/>
-<text class="lbl" x="200.0" y="8.0">b</text>
-<path class="edge" d="M 308.0 70.0 Q 200.0 144.0 94.0 70.0" marker-end="url(#arrow)"/>
-<text class="lbl" x="200.0" y="114.7">a</text>
-<path class="edge" d="M 319.0 50.0 C 298.0 4.0 362.0 4.0 341.0 47.0" marker-end="url(#arrow)"/>
-<text class="lbl" x="330.0" y="8.0">b</text>
+<line class="edge" x1="278.0" y1="70.0" x2="418.0" y2="70.0" marker-end="url(#arrow)"/>
+<text class="lbl" x="349.0" y="91.0">a</text>
+<path class="edge" d="M 245.0 50.0 C 224.0 4.0 288.0 4.0 267.0 47.0" marker-end="url(#arrow)"/>
+<text class="lbl" x="256.0" y="8.0">b</text>
+<path class="edge" d="M 420.0 70.0 Q 256.0 144.0 94.0 70.0" marker-end="url(#arrow)"/>
+<text class="lbl" x="256.0" y="126.0">a</text>
+<path class="edge" d="M 461 58.0 C 516 24.0 516 116.0 462 82.0" marker-end="url(#arrow)"/>
+<text class="lbl" x="504" y="37.0">b</text>
 <g class="state" id="st0"><circle cx="70.0" cy="70.0" r="22"/>
 <circle cx="70.0" cy="70.0" r="17"/>
 <text class="lbl" x="70.0" y="75.0">0</text></g>
-<g class="state" id="st1"><circle cx="200.0" cy="70.0" r="22"/>
-<text class="lbl" x="200.0" y="75.0">1</text></g>
-<g class="state" id="st2"><circle cx="330.0" cy="70.0" r="22"/>
-<text class="lbl" x="330.0" y="75.0">2</text></g>
+<g class="state" id="st1"><circle cx="256.0" cy="70.0" r="22"/>
+<text class="lbl" x="256.0" y="75.0">1</text></g>
+<g class="state" id="st2"><circle cx="442.0" cy="70.0" r="22"/>
+<text class="lbl" x="442.0" y="75.0">2</text></g>
+</g>
 </svg>
-<div><button id="prev">◀ Back</button><button id="play">▶ Play</button>
-<button id="next">Next ▶</button><button id="reset">⟲ Reset</button></div>
-<div id="verdict"></div>
+<footer><div id="controls" lang="en">
+<button id="prev">◀︎ Back</button><button id="play">▶︎ Play</button>
+<button id="next">Next ▶︎</button><button id="reset">⟲ Reset</button></div>
+<div id="verdict" role="status"></div></footer></main>
 <script>
 const data = {"word": ["a", "a", "a", "b"], "steps": [[0], [1], [2], [0], [0]], "accepted": true, "error": null};
 let i = 0, timer = null;
 const wordBox = document.getElementById('word');
 data.word.forEach((a, k) => { const s = document.createElement('span'); s.textContent = a || 'ε';
   wordBox.appendChild(s); });
-if (!data.word.length) wordBox.textContent = '(empty word)';
+if (!data.word.length) wordBox.textContent = 'ε (mot vide)';
 function show() {
   document.querySelectorAll('.state').forEach(g => g.classList.remove('active'));
   (data.steps[i] || []).forEach(k => document.getElementById('st' + k).classList.add('active'));
   [...wordBox.children].forEach((s, k) => {
     s.className = k < i ? 'done' : (k === i ? 'next' : ''); });
   const last = i >= data.steps.length - 1;
-  document.getElementById('verdict').textContent = last
+  document.getElementById('progress').textContent = 'Lecture ' + i + ' / ' + data.word.length;
+  document.getElementById('prev').disabled = i === 0;
+  document.getElementById('next').disabled = last;
+  document.getElementById('play').disabled = data.steps.length < 2;
+  const verdict = document.getElementById('verdict');
+  verdict.classList.toggle('rejected', last && !data.accepted);
+  verdict.textContent = last
     ? (data.accepted ? 'Word accepted ✔'
        : 'Word rejected ✘' + (data.error ? ' (' + data.error + ')' : ''))
-    : 'Step ' + i + ' / ' + (data.steps.length - 1);
+    : (i === 0 ? 'Départ' : 'Symbole lu · ' + data.word[i - 1]);
+  if (last) stop();
 }
 function next() { if (i < data.steps.length - 1) { i++; show(); } else stop(); }
 function stop() { if (timer) { clearInterval(timer); timer = null;
-  document.getElementById('play').textContent = '▶ Play'; } }
+  document.getElementById('play').textContent = '▶︎ Play'; } }
 document.getElementById('next').onclick = () => { stop(); next(); };
 document.getElementById('prev').onclick = () => { stop(); if (i > 0) { i--; show(); } };
 document.getElementById('reset').onclick = () => { stop(); i = 0; show(); };
 document.getElementById('play').onclick = () => { if (timer) { stop(); return; }
-  document.getElementById('play').textContent = '⏸ Pause'; timer = setInterval(next, 900); };
+  if (i === data.steps.length - 1) { i = 0; show(); }
+  document.getElementById('play').textContent = '⏸︎ Pause'; timer = setInterval(next, 900); };
 show();
 </script></body></html>

@@ -7,7 +7,7 @@ automata-lib après la validation du notebook. Les contrôles utilisent les
 paquets officiels.
 
 - L’installation locale fonctionne avec Python 3.10 et 3.12 et automata-lib 9.2.0.
-  Les 959 cas pytest passent dans les deux environnements Linux avec Graphviz
+  Les 960 cas pytest passent dans les deux environnements Linux avec Graphviz
   et pdflatex. Le [tableau des tests](docs/VALIDATION.md) relie chaque objectif
   aux tests correspondants et précise la portée des contrôles.
 - Les validations ont notamment porté sur les alphabets, les automates partiels,
